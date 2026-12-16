@@ -9,3 +9,4 @@ Backend lives in a separate repo (`InterviewForgeAI-Backend`, FastAPI). **Contra
 - Workflow: ticket (GitHub issue) → branch → PR. Every UI PR includes Playwright screenshots in the description/comment. Never merge; the owner approves.
 - Don't edit backend code; record backend gaps in `docs/FRONTEND_PLAN.md`.
 - Verify with the `frontend-e2e` skill before declaring done.
+- Process and roles: `docs/WORKFLOW.md` (skills: pm, architect, raise-pr, address-review).
