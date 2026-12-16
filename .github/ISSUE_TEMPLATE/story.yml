@@ -1,0 +1,24 @@
+name: User story
+description: A ticket the dev agent can pick up
+labels: [story]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      placeholder: As a <user>, I want <goal> so that <benefit>.
+    validations: { required: true }
+  - type: textarea
+    id: ac
+    attributes:
+      label: Acceptance criteria
+      placeholder: "- [ ] Given... when... then..."
+    validations: { required: true }
+  - type: textarea
+    id: api
+    attributes:
+      label: Backend endpoints used (see docs/API.md)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / out of scope
