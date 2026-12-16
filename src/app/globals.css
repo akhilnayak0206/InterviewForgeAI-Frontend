@@ -42,6 +42,8 @@
   --spacing-lg: 1.5rem;
   --spacing-xl: 2.5rem;
   --radius-card: 0.75rem;
+  /* Named container width: max-w-sm would resolve to --spacing-sm (0.5rem) here. */
+  --container-card: 24rem;
   --radius-control: 0.5rem;
 }
 
