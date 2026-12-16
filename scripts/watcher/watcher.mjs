@@ -67,6 +67,17 @@ function freeSlot() {
   return -1;
 }
 
+/** Path of the worktree that already has `branch` checked out, if any (a branch can only be checked out once). */
+function worktreeForBranch(branch) {
+  const out = run("git", ["worktree", "list", "--porcelain"]);
+  for (const block of out.split("\n\n")) {
+    const path = block.match(/^worktree (.+)$/m)?.[1];
+    const b = block.match(/^branch refs\/heads\/(.+)$/m)?.[1];
+    if (path && b === branch) return path;
+  }
+  return null;
+}
+
 function ensureWorktree(path, branch, fromRemote) {
   if (existsSync(path)) { // reuse: a retry continues from the previous attempt's commits
     if (fromRemote) run("git", ["-C", path, "pull", "--ff-only", "-q"]);
@@ -127,7 +138,7 @@ function startTicket(issue, slot) {
 }
 
 function startFeedback(pr, fresh, slot) {
-  const path = join(WORKTREES, `issue-${pr.number}-pr`);
+  const path = worktreeForBranch(pr.headRefName) ?? join(WORKTREES, `issue-${pr.number}-pr`);
   log(`PR #${pr.number}: ${fresh.length} new owner comment(s)`);
   const newest = fresh.map((c) => c.created_at).sort().at(-1);
   if (!DRY) { ensureWorktree(path, pr.headRefName, true); state.feedbackSeen[pr.number] = newest; save(); }
