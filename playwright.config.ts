@@ -1,11 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
+const PORT = Number(process.env.PORT ?? 3000);
+
 export default defineConfig({
   testDir: "./e2e",
-  use: { baseURL: "http://localhost:3000", screenshot: "on" },
+  use: { baseURL: `http://localhost:${PORT}`, screenshot: "on" },
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
+    command: `npm run dev -- -p ${PORT}`,
+    url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
   },
 });
