@@ -26,6 +26,8 @@ Live OpenAPI: `http://127.0.0.1:8000/docs` and `/openapi.json` once the backend 
 | GET | `/auth/me` | — | `User` |
 | GET | `/users/{user_id}` | — | `User`; 403 unless it is yourself (prefer `/auth/me`) |
 
+Emails ending in reserved names (`.test`, `.example`, `.invalid`, `.localhost`) are rejected with 422 — use a normal-looking domain like `example.com` in tests (verified against the live backend).
+
 `User = {id, email, full_name|null, is_active, created_at, updated_at}`
 
 ## Sessions (an interview "workspace")
@@ -37,7 +39,7 @@ Live OpenAPI: `http://127.0.0.1:8000/docs` and `/openapi.json` once the backend 
 | DELETE | `/sessions/{id}` | soft-deletes session + its messages; returns the Session |
 
 `Session = {id, user_id, title, status: draft|active|completed|archived, summary|null, created_at, updated_at}`
-(No update/rename endpoint exists. Whether the workflow ever changes `status` was not verified.)
+(No update/rename endpoint exists. A newly created session has `status: "active"` — verified against the live backend. Whether the workflow ever changes it afterwards was not verified.)
 
 ## Messages (stored transcript)
 | Method | Path | Notes |

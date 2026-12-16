@@ -41,13 +41,14 @@ const ALLOWED = [
   "Bash(git *)", "Bash(gh *)", "Bash(npm *)", "Bash(npx *)", "Bash(node *)",
   "Bash(scripts/upload-screenshots.sh *)", "Bash(ls *)", "Bash(cat *)", "Bash(mkdir *)", "Bash(sed *)",
   // Env-prefixed forms (the watcher already sets PORT, but agents often add it anyway) and local-only curl.
+  "Bash(scripts/stack.sh *)", "Bash(scripts/live-e2e.sh*)",
   "Bash(PORT=* npx *)", "Bash(PORT=* npm *)", "Bash(CI=* npx *)", "Bash(CI=* npm *)",
   "Bash(curl * http://localhost*)", "Bash(curl * http://127.0.0.1*)", "Bash(curl http://localhost*)", "Bash(curl http://127.0.0.1*)",
 ];
 const DENIED = [
   "Bash(gh pr merge *)", "Bash(gh pr review --approve*)", "Bash(git push --force*)", "Bash(git push -f*)",
   "Bash(git push origin main*)", "Bash(git push origin HEAD:main*)", "Bash(gh repo delete*)",
-  "Bash(gh api -X DELETE*)", "Bash(gh api --method DELETE*)", "Bash(rm -rf*)", "Bash(git reset --hard*)",
+  "Bash(gh api -X DELETE*)", "Bash(gh api --method DELETE*)", "Bash(rm -rf*)", "Bash(docker *)", "Bash(docker-compose *)", "Bash(git reset --hard*)",
 ];
 
 function setLabels(n, mutate) {
