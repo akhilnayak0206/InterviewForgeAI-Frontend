@@ -4,7 +4,7 @@ Source of truth for tickets is GitHub Issues; this file is the architect's order
 
 ## Epic 0 — Foundation (#3) — all labelled `enabler`, issues #12–#18 created, none `ready` yet
 
-Order matters: T1 and T2 first; then T3, T4, T5 can run in parallel; T6 after T5; T7 last.
+Order matters: T1 and T2 first; then T3, T4, T5 can run in parallel; T6 and T8 after T5; T7 last.
 
 ### T1 (#12). Test harness: Vitest + Playwright fixtures + CI unit step
 - Add Vitest (jsdom not needed; node env) with `npm test`; add `vitest run` to CI.
@@ -44,6 +44,12 @@ Order matters: T1 and T2 first; then T3, T4, T5 can run in parallel; T6 after T5
 - `tokenStore`, `AuthProvider` (`user`, `status: loading|signedIn|signedOut`, `logout()`), `useAuth`, `(app)` layout guard, global 401 handler wired to T3 callback, `?reason=expired` message placeholder on `/login`.
 - **AC (Playwright, stubbed):** signed-out visit to `/` redirects to `/login` · with a stored token and `GET /auth/me` stubbed, `/` renders and nav shows the user's name · stubbed 401 from any call clears the token and lands on `/login?reason=expired` · logout clears token.
 - Blocked by: T2, T3.
+
+### T8 (#19). StreamingText component
+- Add `streamdown`; `components/ui/StreamingText.tsx` takes `text` (growing string) and `isStreaming`, renders markdown progressively with a subtle caret while streaming. Showcased on `/_kit` with a fake token stream.
+- Keep it presentational: it never fetches; chat/interview feed it from `useSseStream` (T4).
+- **AC:** text grows token by token without layout jump · partial markdown (open code fence, half a list) renders without errors · caret disappears when `isStreaming` is false · screenshot mid-stream and finished on `/_kit`.
+- Blocked by: T5.
 
 ## Next
 Epic 1 (Auth, #4): PM writes stories → architect adds technical notes. Then Epics 2, 3, … in order.
