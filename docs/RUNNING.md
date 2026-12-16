@@ -14,3 +14,8 @@ Migrations: `uv run alembic upgrade head`.
 **Required env for full features**: `DATABASE_URL`, `JWT_SECRET_KEY`, `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY` + `LLM_PROVIDER=anthropic`), `OPENROUTER_API_KEY` + `OPENROUTER_BASE_URL` (embeddings), `ALLOWED_ORIGINS` must include the frontend origin (default only `http://localhost:3000`).
 
 **Test user for UI automation**: sign up a throwaway account through the API (`POST /api/v1/auth/signup`) on the local dev stack; don't use real credentials.
+
+## Live runs (real backend) — used for PR screenshots
+- `scripts/stack.sh up` starts Postgres, Redis, API and worker from the backend repo (`BACKEND_DIR`, default `../interviewforgeai_backend`) and waits for `/health`; `scripts/stack.sh status` checks. Stopping is manual (`docker compose … down` in the backend repo).
+- `scripts/live-e2e.sh` runs the `live` Playwright project (`e2e/live/`) on **port 3000** (the backend's CORS only allows that origin), one run at a time. It signs up a throwaway user per test and saves `test-results/live-*.png`.
+- LLM-backed flows (interview, chat) are real and cost tokens: keep them short.

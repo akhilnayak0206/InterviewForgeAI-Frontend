@@ -41,13 +41,14 @@ const ALLOWED = [
   "Bash(git *)", "Bash(gh *)", "Bash(npm *)", "Bash(npx *)", "Bash(node *)",
   "Bash(scripts/upload-screenshots.sh *)", "Bash(ls *)", "Bash(cat *)", "Bash(mkdir *)", "Bash(sed *)",
   // Env-prefixed forms (the watcher already sets PORT, but agents often add it anyway) and local-only curl.
+  "Bash(scripts/stack.sh *)", "Bash(scripts/live-e2e.sh*)",
   "Bash(PORT=* npx *)", "Bash(PORT=* npm *)", "Bash(CI=* npx *)", "Bash(CI=* npm *)",
   "Bash(curl * http://localhost*)", "Bash(curl * http://127.0.0.1*)", "Bash(curl http://localhost*)", "Bash(curl http://127.0.0.1*)",
 ];
 const DENIED = [
   "Bash(gh pr merge *)", "Bash(gh pr review --approve*)", "Bash(git push --force*)", "Bash(git push -f*)",
   "Bash(git push origin main*)", "Bash(git push origin HEAD:main*)", "Bash(gh repo delete*)",
-  "Bash(gh api -X DELETE*)", "Bash(gh api --method DELETE*)", "Bash(rm -rf*)", "Bash(git reset --hard*)",
+  "Bash(gh api -X DELETE*)", "Bash(gh api --method DELETE*)", "Bash(rm -rf*)", "Bash(docker *)", "Bash(docker-compose *)", "Bash(git reset --hard*)",
 ];
 
 function setLabels(n, mutate) {
@@ -64,6 +65,17 @@ function freeSlot() {
   const used = new Set([...running.values()].map((r) => r.slot));
   for (let s = 0; s < MAX_PARALLEL; s++) if (!used.has(s)) return s;
   return -1;
+}
+
+/** Path of the worktree that already has `branch` checked out, if any (a branch can only be checked out once). */
+function worktreeForBranch(branch) {
+  const out = run("git", ["worktree", "list", "--porcelain"]);
+  for (const block of out.split("\n\n")) {
+    const path = block.match(/^worktree (.+)$/m)?.[1];
+    const b = block.match(/^branch refs\/heads\/(.+)$/m)?.[1];
+    if (path && b === branch) return path;
+  }
+  return null;
 }
 
 function ensureWorktree(path, branch, fromRemote) {
@@ -126,7 +138,7 @@ function startTicket(issue, slot) {
 }
 
 function startFeedback(pr, fresh, slot) {
-  const path = join(WORKTREES, `issue-${pr.number}-pr`);
+  const path = worktreeForBranch(pr.headRefName) ?? join(WORKTREES, `issue-${pr.number}-pr`);
   log(`PR #${pr.number}: ${fresh.length} new owner comment(s)`);
   const newest = fresh.map((c) => c.created_at).sort().at(-1);
   if (!DRY) { ensureWorktree(path, pr.headRefName, true); state.feedbackSeen[pr.number] = newest; save(); }

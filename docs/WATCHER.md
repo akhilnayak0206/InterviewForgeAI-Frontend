@@ -14,6 +14,8 @@ node scripts/watcher/watcher.mjs --once --dry-run   # show what it would start, 
 2. **Feedback.** For open PRs from `issue-*` branches, looks for **new comments by the owner** (conversation or inline). Starts a session with the `address-review` skill in that PR's worktree. The agent's replies start with 🤖 and are ignored by the watcher, so it can't trigger itself. Comments that existed when the watcher first saw a PR are ignored.
 3. **Failures.** If a session exits without opening a PR, the issue gets `needs-attention` plus a comment; re-add `ready` to retry. Nothing retries by itself.
 
+**Real-backend screenshots:** agent sessions may run `scripts/stack.sh` and `scripts/live-e2e.sh` (the only way they can touch Docker; direct `docker` is denied). Docker and the backend's `.env.docker` must be set up on your machine. Live runs are serialised on port 3000, so stop your own `npm run dev` on 3000 while the watcher is working on UI tickets.
+
 ## Settings (environment variables)
 | Variable | Default | Meaning |
 |---|---|---|
