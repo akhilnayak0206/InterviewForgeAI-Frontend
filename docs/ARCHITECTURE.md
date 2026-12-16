@@ -1,10 +1,6 @@
 # Architecture
 
-<<<<<<< HEAD
 Status: **approved by owner for Epic 0 (#3)** — D1, D8 and D9 (⚑) confirmed. Next.js 16 differs from older versions; conventions below were checked against `node_modules/next/dist/docs/` (e.g. `middleware` is now `proxy`).
-=======
-Status: **proposed for Epic 0 (#3)** — owner approves via PR review. Decisions marked ⚑ need an explicit owner yes. Next.js 16 differs from older versions; conventions below were checked against `node_modules/next/dist/docs/` (e.g. `middleware` is now `proxy`).
->>>>>>> origin/main
 
 ## Guiding principles
 1. Boring and small: few dependencies, one way to do each thing, so many small PRs stay consistent.
@@ -23,10 +19,7 @@ Status: **proposed for Epic 0 (#3)** — owner approves via PR review. Decisions
 | D6 | **Tailwind 4 + own small component kit** in `src/components/ui/`; native `<dialog>` for confirms | No extra runtime deps; agents can read the whole kit; native dialog gives focus trapping | shadcn/Radix (more deps and generated code) |
 | D7 | **Playwright e2e with a stubbed API** (`page.route`); **Vitest** for pure logic (SSE parser, API client, error mapping) | Deterministic, no LLM cost; screenshots come from e2e runs | Real backend in every test (flaky, costs tokens) |
 | D8 ⚑ | **CI stays light**: lint, typegen+tsc, build **plus `vitest run`** (fast, no browser). Playwright runs locally by the dev agent, screenshots go in the PR | Matches your rule: CI checks hygiene, local run proves behaviour | Playwright in CI |
-<<<<<<< HEAD
 | D9 | **`streamdown`** renders streamed text (markdown-safe while partial) inside our own `StreamingText` component; transport stays our `fetchSse` (D4) | Gives the ChatGPT-style "text appears as it's written" look for chat replies, interview feedback and the final report. Handles half-finished markdown without flicker. | **Vercel AI SDK** (`ai` + `@ai-sdk/react`, `useChat`): excellent, but expects its own stream protocol; our backend sends custom `{type:"token"}` / `{type:"stage"}` events over POST with Bearer auth, and the interview isn't a chat. Adapting it adds a layer for little gain. Plain `react-markdown` is the fallback if `streamdown` disappoints |
-=======
->>>>>>> origin/main
 
 ## Folder structure
 ```
