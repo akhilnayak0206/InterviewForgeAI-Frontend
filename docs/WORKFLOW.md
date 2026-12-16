@@ -11,4 +11,6 @@ Roles are skills; the owner (human) is the CEO and approves at every gate.
 | 5 | Review loop | `address-review` skill | fixes/redo pushed to same PR | comment, re-review |
 | 6 | Ship | owner | squash/rebase merge (branch protection: PR + green `check`) | merge |
 
+Automation: `docs/WATCHER.md` starts the build and review steps automatically.
+
 Rules: foundation (`enabler`) tickets merge before feature tickets; one ticket = one PR; agents never merge; backend problems become issues in the backend repo; PRs state what was stubbed or unverified.

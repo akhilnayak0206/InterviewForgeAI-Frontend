@@ -10,5 +10,5 @@ description: Handle the owner's review comments on a PR - fix, redo, or simplify
    - **Out of scope / new idea** → don't expand this PR; open a new issue (`gh issue create`, no `ready` label) and link it.
    - **Unclear** → ask one question in a reply; don't guess.
 4. Re-run lint, typegen+tsc, build, Playwright. Take fresh screenshots with `scripts/upload-screenshots.sh pr-<n>-r<round> ...` (new round folder, old images stay as history) and update the PR body "Screenshots" section.
-5. Push (never force-push over the owner's commits), then reply to each comment with what was done and the commit SHA. Leave resolving the conversation to the owner.
+5. Push (never force-push over the owner's commits), then reply to each comment with what was done and the commit SHA. **Start every reply with `🤖 `** — the watcher ignores such comments so replies never trigger another run. Leave resolving the conversation to the owner.
 6. Never merge or approve.
