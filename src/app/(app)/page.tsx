@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/empty-state";
+
 export const metadata = {
   title: "Dashboard · InterviewForge",
 };
@@ -9,10 +11,10 @@ export default function DashboardPage() {
       <h1 id="dashboard-heading" className="text-2xl font-semibold tracking-tight">
         Dashboard
       </h1>
-      <div className="flex flex-col items-center gap-xs rounded-card border border-dashed border-border bg-surface px-md py-xl text-center">
-        <p className="font-medium">No interview sessions yet</p>
-        <p className="text-sm text-muted">Sessions you create will appear here.</p>
-      </div>
+      <EmptyState
+        title="No interview sessions yet"
+        description="Sessions you create will appear here."
+      />
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button";
 
 // Rendered inside the root layout for any unmatched URL. No nav bar.
 export default function NotFound() {
@@ -9,12 +9,9 @@ export default function NotFound() {
       <p className="text-sm text-muted">
         The page you&apos;re looking for doesn&apos;t exist or has moved.
       </p>
-      <Link
-        href="/"
-        className="mt-md rounded-control bg-brand px-md py-sm text-sm font-medium text-brand-foreground"
-      >
+      <ButtonLink href="/" className="mt-md">
         Back to dashboard
-      </Link>
+      </ButtonLink>
     </div>
   );
 }
