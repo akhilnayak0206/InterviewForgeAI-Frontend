@@ -6,7 +6,7 @@ Status: **no frontend exists.** Stack below is a proposal (backend CORS default 
 Next.js (App Router) + TypeScript + Tailwind + TanStack Query. Folder: `frontend/`. API base from `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:8000/api/v1`). Types hand-written from `docs/API.md` (or generated from `/openapi.json` with `openapi-typescript`). E2E: Playwright.
 
 ## Architecture rules
-- `lib/api.ts`: single fetch wrapper — attaches Bearer token, parses `{detail}` errors, on 401 clears token → `/login`.
+- `lib/api/` (T3, #14): `client.ts` is the single fetch wrapper — attaches Bearer token, parses `{detail}` errors into `ApiError` (`errors.ts`; 422 → `fieldErrors`), calls `onUnauthorized` once per 401 on authenticated calls (not signup/login). The auth layer (T7) clears the token and redirects. Per-domain functions (`auth.ts`, `sessions.ts`, `messages.ts`, `chat.ts`, `interview.ts`, `documents.ts`, `jobs.ts`, `health.ts`) take the client as first argument and mirror `docs/API.md`. `types.ts` holds the DTOs. `config.ts` validates `NEXT_PUBLIC_API_URL` on first use. `index.ts` exports the app client. `/` and `/health` use the origin, not `/api/v1`.
 - `lib/sse.ts`: POST-SSE reader (fetch + ReadableStream, buffer on `\n\n`, parse `data: ` JSON, AbortController support). Used by chat stream and interview.
 - Token storage: localStorage for v1 (no refresh endpoint, 6 h expiry). Login body is **form-urlencoded** with field `username`.
 - Always use trailing slashes exactly as in `docs/API.md`.
@@ -35,3 +35,6 @@ Playwright against local stack: signup→login→create session→upload sample 
 - Interview SSE errors arrive as HTTP 200 + `error` event; chat too.
 - Duplicate upload → 409 (UI should say "already uploaded").
 - `.env.example` lists origins 3000 and 5173; actual default is 3000 only.
+- Frontend (T3): `.env.example` does not exist in the repo, and `.gitignore`'s `.env*` would hide it anyway. Local setup has to say to set `NEXT_PUBLIC_API_URL` in `.env.local`.
+- Frontend (T3): shapes that `docs/API.md` leaves open are typed as assumptions: `interview` `done.current_question` / `previous_feedback` as `string`, `DocumentDetail.extracted_text` as `string | null`, `Job.payload` / `result` as objects. Confirm against the backend.
+- Frontend (T3): `/health` and `/` are documented as non-prefixed routes. Confirm they stay at the origin.
