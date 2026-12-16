@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseBlockedBy, openBlockers, slugify, newOwnerFeedback, priorityOf } from "./lib.mjs";
+import { parseBlockedBy, openBlockers, slugify, newOwnerFeedback, priorityOf, replaceScreenshotsSection, captionFromFile } from "./lib.mjs";
 
 test("parseBlockedBy handles T-numbers, issue numbers, none and optional notes", () => {
   assert.deepEqual(parseBlockedBy("**Blocked by:** T2, T3\n\n## Scope"), [{ kind: "t", n: 2 }, { kind: "t", n: 3 }]);
@@ -35,4 +35,19 @@ test("newOwnerFeedback keeps only new owner comments and ignores agent replies",
 test("priorityOf", () => {
   assert.equal(priorityOf({ labels: [{ name: "enabler" }, { name: "P1" }] }), 1);
   assert.equal(priorityOf({ labels: [] }), 9);
+});
+
+test("replaceScreenshotsSection replaces, inserts before Verified, or appends", () => {
+  const img = "![a](http://x/a.png)";
+  assert.equal(
+    replaceScreenshotsSection("Closes #1\n\n## Screenshots\n**Not uploaded.**\n\n## Verified locally\n- ok", img),
+    "Closes #1\n\n## Screenshots\n![a](http://x/a.png)\n\n## Verified locally\n- ok",
+  );
+  assert.equal(replaceScreenshotsSection("Closes #1\n\n## Verified locally\n- ok", img),
+    "Closes #1\n\n## Screenshots\n![a](http://x/a.png)\n\n## Verified locally\n- ok");
+  assert.equal(replaceScreenshotsSection("Closes #1", img), "Closes #1\n\n## Screenshots\n![a](http://x/a.png)\n");
+});
+
+test("captionFromFile", () => {
+  assert.equal(captionFromFile("live-auth-login-error.png"), "auth login error");
 });
