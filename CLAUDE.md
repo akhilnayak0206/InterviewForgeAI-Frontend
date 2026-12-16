@@ -1,0 +1,11 @@
+# InterviewForgeAI Frontend
+
+Next.js 16 (App Router) + TypeScript + Tailwind + TanStack Query. E2E: Playwright.
+Backend lives in a separate repo (`InterviewForgeAI-Backend`, FastAPI). **Contract: `docs/API.md`** — read it and `docs/FRONTEND_PLAN.md` before any feature work. Update them when behaviour changes.
+
+- Read `AGENTS.md`: this Next.js version differs from training data; check `node_modules/next/dist/docs/` before using APIs.
+- Env: `NEXT_PUBLIC_API_URL` (see `.env.example`). Never commit `.env*` or real keys.
+- Commands: `npm run dev` (port 3000 — backend CORS only allows it), `npm run lint`, `npx tsc --noEmit`, `npx playwright test`.
+- Workflow: ticket (GitHub issue) → branch → PR. Every UI PR includes Playwright screenshots in the description/comment. Never merge; the owner approves.
+- Don't edit backend code; record backend gaps in `docs/FRONTEND_PLAN.md`.
+- Verify with the `frontend-e2e` skill before declaring done.

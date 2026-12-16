@@ -1,0 +1,114 @@
+# InterviewForgeAI — API reference (for frontend work)
+
+Source of truth is the code (`interviewforgeai_backend/app/routes/*`, `app/documents/router.py`, `app/schemas/*`).
+Live OpenAPI: `http://127.0.0.1:8000/docs` and `/openapi.json` once the backend runs.
+**If this doc and the code disagree, the code wins — update this doc.**
+
+- Base URL: `http://127.0.0.1:8000` · API prefix: `/api/v1` (all paths below are relative to it)
+- Non-prefixed: `GET /` (hello), `GET /health` (db + redis status; 503 if DB down)
+- CORS: allowed origins come from `ALLOWED_ORIGINS` env (default only `http://localhost:3000`); credentials allowed.
+- IDs are UUIDs, timestamps ISO-8601 UTC.
+
+## Conventions
+- **Auth**: `Authorization: Bearer <jwt>` on everything except signup/login. Token lifetime 360 min. **No refresh token** — on 401 send the user to login.
+- **Errors**: `{"detail": "message"}`; validation errors (422) are `{"detail": [{loc, msg, type}, ...]}`. Unhandled → 500 `{"detail":"Internal server error"}`.
+- **Trailing slashes**: collection routes are defined with a trailing slash (`/sessions/`, `/sessions/{id}/messages/`, `/sessions/{id}/chat/`, `/jobs/`, `/documents/`). Missing slash → 307 redirect (can drop the Authorization header in some clients). **Always use the slash exactly as listed.** The interview route has none: `/sessions/{id}/interview`.
+- **Pagination**: `?page=1&page_size=20` → `{items, total, page, page_size}`. Max `page_size` 100 (messages default 50).
+- **Ownership**: other user's resource → 403 (sessions, documents), 404 (jobs).
+- **Soft delete**: deleted sessions/documents disappear from lists.
+- **Rate limiting**: helpers exist in `app/redis/deps.py` (chat 20/min, embed 5/min, auth 10/min) but are **not currently attached to any route** (verified by grep). Don't build UI for 429-with-Retry-After yet, but chat can still return 429 from the LLM provider.
+
+## Auth
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| POST | `/auth/signup` | JSON `{email, password(min 8), full_name?(≤256)}` | 201 `User`. **No token** — must log in after. 409 if email exists |
+| POST | `/auth/login` | **form-urlencoded** `username=<email>&password=...` (NOT JSON) | `{access_token, token_type:"bearer"}`; 401 `Incorrect email or password.` |
+| GET | `/auth/me` | — | `User` |
+| GET | `/users/{user_id}` | — | `User`; 403 unless it is yourself (prefer `/auth/me`) |
+
+`User = {id, email, full_name|null, is_active, created_at, updated_at}`
+
+## Sessions (an interview "workspace")
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/sessions/` | `{title?: "Untitled Session"(≤256)}` → 201 `Session` |
+| GET | `/sessions/?page&page_size` | `{items: Session[], total, page, page_size}` |
+| GET | `/sessions/{id}` | 404 / 403 |
+| DELETE | `/sessions/{id}` | soft-deletes session + its messages; returns the Session |
+
+`Session = {id, user_id, title, status: draft|active|completed|archived, summary|null, created_at, updated_at}`
+(No update/rename endpoint exists. Whether the workflow ever changes `status` was not verified.)
+
+## Messages (stored transcript)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/sessions/{sid}/messages/` | `{role: user|assistant|system, content (1–50000)}` → 201 |
+| GET | `/sessions/{sid}/messages/?page&page_size` | oldest-first transcript (default size 50) |
+
+`Message = {id, session_id, role, content, created_at}`
+Chat and interview endpoints persist messages themselves — the UI normally only **reads** this list (e.g. to reload history).
+
+## Free chat with the AI interviewer (title of session = topic)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/sessions/{sid}/chat/` | `{content (1–50000)}` → `{message: Message, usage:{prompt_tokens, completion_tokens, total_tokens}}`. 429 / 502 on LLM errors |
+| POST | `/sessions/{sid}/chat/stream` | same body → **SSE** (see below) |
+
+Chat SSE events (each `data: {json}\n\n`):
+- `{"type":"token","content":"..."}` — repeated
+- `{"type":"done","message_id":"<uuid>"}` — final; AI message already saved
+- `{"type":"error","detail":"..."}` — failure mid-stream (HTTP status is still 200!)
+The user message is saved before the model is called; the assistant message is saved even on client disconnect (partial).
+
+## Structured interview workflow (LangGraph) — the main product flow
+`POST /sessions/{sid}/interview` — **one endpoint for the whole lifecycle**, returns SSE.
+
+Body `{resume_text?(≥50 chars), answer?(≥1), max_questions?: 5 (1–20)}`
+- **Turn 1** (no checkpoint yet): send `resume_text` (+ `max_questions`). Graph: load_session → retrieve_context → analyze_resume → extract_skills → determine_difficulty → generate_question → persist_question → wait_for_answer (pauses).
+- **Turn 2..N**: send `answer`. Graph: evaluate_answer → generate_feedback → (generate_question → persist_question → wait_for_answer) or (generate_report → persist_results → END).
+- Server decides the turn by checkpoint state (thread_id = session id). Sending `resume_text` after start is ignored; sending no `answer` on a later turn → SSE error.
+- Already finished session → SSE error `This interview is already completed. Start a new session.` (create a new session).
+
+SSE events:
+- `{"type":"stage","stage":"<node name>","data":{...node output...}}` — progress; use for a stepper/loader. `data` keys by node: `resume_analysis`, `skills[]`, `difficulty`, `current_question`, `questions_asked[]`, `question_number`, `current_evaluation`, `current_score`, `scores[]`, `current_feedback`, `final_report`, `is_complete`, `resume_context`, `jd_context`. Internal keys are stripped. Treat unknown keys/stages as optional.
+- `{"type":"done", ...}` — last event of the turn:
+  - `is_complete: bool`
+  - if continuing: `current_question`, `question_number`, `max_questions`
+  - if an answer was just graded: `previous_feedback`, `previous_score` (0–100)
+  - if complete: `final_report` (text), `average_score` (int)
+- `{"type":"error","detail":"..."}`
+
+**Frontend must use `fetch` + `ReadableStream` (not `EventSource`)** — these are POST requests needing an Authorization header. Split on `\n\n`, strip `data: `, `JSON.parse`. Handle events that arrive split across chunks.
+
+Resume the UI after reload: there's no "get interview state" endpoint. Reconstruct from `GET /sessions/{sid}/messages/` (resume = first user message; answers = later user messages). The current question is persisted by `persist_question` — verify how (assistant message?) before relying on it.
+
+### RAG hookup
+The workflow retrieves from the user's **indexed** documents linked to the session: upload with `?session_id=<sid>` and run `/embed` *before* turn 1. Without indexed docs it falls back to just `resume_text` (graceful).
+
+## Documents
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/documents/upload?document_type=resume\|job_description[&session_id=<uuid>]` | `multipart/form-data`, field **`file`**. resume = PDF only; JD = PDF or `.txt`. ≤10 MB, PDF magic bytes checked. Synchronous extraction. 201 `Document`. 400 bad type/empty, 413 too big, **409 duplicate file** |
+| GET | `/documents/?session_id&document_type&page&page_size` | list |
+| GET | `/documents/{id}` | `Document` + `extracted_text` |
+| DELETE | `/documents/{id}` | soft-delete |
+| POST | `/documents/{id}/embed` | 202 `Job`. Only if status is `processed` or `indexed` (else 400). Re-embeds when indexed |
+
+`Document = {id, user_id, session_id|null, document_type, original_filename, mime_type, file_size, status, page_count|null, error_message|null, created_at, updated_at}`
+`status`: `uploading → uploaded → extracting → processed → embedding → indexed` (or `failed` — show `error_message`).
+
+## Jobs (background work, ARQ worker must be running)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/jobs/?job_type&status&page&page_size` | list own jobs |
+| GET | `/jobs/{id}` | poll this (every 1–2 s) after `/embed`; stop on `completed`/`dead` (and `failed` once attempts exhausted) |
+
+`Job = {id, user_id, job_type:"embed_document", status: pending|running|completed|failed|dead, payload, result|null, error|null, progress(0–100), progress_message|null, attempts, max_attempts, created_at, started_at|null, completed_at|null}`
+`failed` may auto-retry (→ pending) until `dead`. Without the worker, jobs stay `pending` forever — show a timeout hint.
+
+## Typical user journeys (what the UI must cover)
+1. **Onboarding**: signup → login → store token → `/auth/me`.
+2. **New interview**: create session → (optional) upload resume/JD with `session_id` → embed → poll job → interview turn 1 with resume text (prefill from document `extracted_text`) → answer loop → final report.
+3. **History**: list sessions → open one → read messages.
+4. **Free chat**: session → `/chat/stream`.
+5. **Housekeeping**: delete session/document.
