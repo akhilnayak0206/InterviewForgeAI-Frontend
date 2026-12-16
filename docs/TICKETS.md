@@ -2,7 +2,7 @@
 
 Source of truth for tickets is GitHub Issues; this file is the architect's ordered plan and is updated as epics are broken down.
 
-## Epic 0 — Foundation (#3) — all labelled `enabler`, none `ready` yet
+## Epic 0 — Foundation (#3) — all labelled `enabler`, issues #12–#18 created, none `ready` yet
 
 Order matters: T1 and T2 first; then T3, T4, T5 can run in parallel; T6 after T5; T7 last.
 

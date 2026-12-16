@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **proposed for Epic 0 (#3)** — owner approves via PR review. Decisions marked ⚑ need an explicit owner yes. Next.js 16 differs from older versions; conventions below were checked against `node_modules/next/dist/docs/` (e.g. `middleware` is now `proxy`).
+Status: **approved by owner for Epic 0 (#3)** — D1 and D8 (⚑) confirmed. Next.js 16 differs from older versions; conventions below were checked against `node_modules/next/dist/docs/` (e.g. `middleware` is now `proxy`).
 
 ## Guiding principles
 1. Boring and small: few dependencies, one way to do each thing, so many small PRs stay consistent.
