@@ -14,5 +14,7 @@ export default defineConfig({
     command: `npm run dev -- -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
+    // Same default as API_URL in e2e/fixtures.ts, so a fresh checkout or worktree needs no .env.local.
+    env: { NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api/v1" },
   },
 });

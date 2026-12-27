@@ -1,8 +1,10 @@
-import { expect, test } from "./fixtures";
+import { ME, expect, mockApi, test } from "./fixtures";
 
 // T2 (#13): route groups, nav only inside (app), no boilerplate, 404 page.
 
-test("/ renders the dashboard placeholder inside the (app) layout with nav", async ({ page, shot }) => {
+test("/ renders the dashboard placeholder inside the (app) layout with nav", async ({ page, signedIn, shot }) => {
+  void signedIn;
+  await mockApi(page, ME);
   await page.goto("/");
   await expect(page).toHaveTitle(/InterviewForge/);
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
@@ -29,7 +31,9 @@ test("/signup renders a centred card in the (auth) layout with no nav", async ({
   await shot("signup");
 });
 
-test("no default Next.js boilerplate is left on any route", async ({ page }) => {
+test("no default Next.js boilerplate is left on any route", async ({ page, signedIn }) => {
+  void signedIn;
+  await mockApi(page, ME);
   for (const path of ["/", "/login", "/signup"]) {
     await page.goto(path);
     await expect(page.getByText("To get started")).toHaveCount(0);
@@ -39,7 +43,9 @@ test("no default Next.js boilerplate is left on any route", async ({ page }) => 
   }
 });
 
-test("unknown URLs show the 404 page with a link home and no nav", async ({ page, shot }) => {
+test("unknown URLs show the 404 page with a link home and no nav", async ({ page, signedIn, shot }) => {
+  void signedIn;
+  await mockApi(page, ME);
   const response = await page.goto("/does-not-exist");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
