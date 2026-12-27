@@ -9,6 +9,9 @@
   --border: #e2e2e8;
   --brand: #4f46e5;
   --brand-foreground: #ffffff;
+  /* Outline of inputs and secondary buttons: 3:1 against the surface, unlike --border. */
+  --field: #85858f;
+  --danger: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,6 +23,8 @@
     --border: #2c2c36;
     --brand: #818cf8;
     --brand-foreground: #0b0b0f;
+    --field: #6f6f7c;
+    --danger: #f87171;
   }
 }
 
@@ -31,6 +36,8 @@
   --color-border: var(--border);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-field: var(--field);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -51,4 +58,10 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* One keyboard focus ring for every link, button and field. */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
