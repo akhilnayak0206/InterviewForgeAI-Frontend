@@ -32,6 +32,8 @@ Playwright against local stack: signup→login→create session→upload sample 
 - No endpoint to fetch interview state/current question after reload (reconstruct from messages; verify `persist_question`).
 - Rate-limit dependencies exist but aren't wired to routes.
 - No refresh token, no session rename/update.
+- **Interview runs every stage twice** (seen live in T4). `app/workflows/interview_graph.py` routes to `analyze_resume` / `evaluate_answer` from both `load_session` and `retrieve_context`; the `load_session` conditional edge looks like a leftover. Effect: duplicate `stage` events, double LLM calls, and the first question arrives as `question_number: 2`. Fix before Epic 4.
+- The interview stream also emits a `__interrupt__` stage when it pauses for an answer. Ignore it in the UI.
 - Interview SSE errors arrive as HTTP 200 + `error` event; chat too.
 - Duplicate upload → 409 (UI should say "already uploaded").
 - `.env.example` lists origins 3000 and 5173; actual default is 3000 only.

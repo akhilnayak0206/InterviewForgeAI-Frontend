@@ -41,6 +41,8 @@ export type ApiClient = {
   request<T>(options: RequestOptions): Promise<T>;
   /** Absolute URL for a path, with query params. Also used by SSE callers. */
   buildUrl(path: string, query?: Record<string, QueryValue>, root?: boolean): string;
+  /** Current token, or null when signed out. Used by SSE callers. */
+  getToken(): string | null;
   /** Authorization header for the current token, or an empty object when signed out. */
   authHeaders(): Record<string, string>;
 };
@@ -109,5 +111,5 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     }
   }
 
-  return { baseUrl, request, buildUrl, authHeaders };
+  return { baseUrl, request, buildUrl, getToken: () => options.getToken?.() ?? null, authHeaders };
 }

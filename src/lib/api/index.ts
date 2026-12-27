@@ -19,6 +19,11 @@ export function setUnauthorizedHandler(handler: (() => void) | undefined): void 
   unauthorizedHandler = handler;
 }
 
+/** For authenticated calls that bypass `request()`: the SSE streams. */
+export function notifyUnauthorized(): void {
+  unauthorizedHandler?.();
+}
+
 let client: ApiClient | undefined;
 
 /** App-wide client. Reads NEXT_PUBLIC_API_URL on first use, so a missing config fails at the first call. */
@@ -26,7 +31,7 @@ export function getApiClient(): ApiClient {
   client ??= createApiClient({
     baseUrl: getApiUrl(),
     getToken: readStoredToken,
-    onUnauthorized: () => unauthorizedHandler?.(),
+    onUnauthorized: notifyUnauthorized,
   });
   return client;
 }

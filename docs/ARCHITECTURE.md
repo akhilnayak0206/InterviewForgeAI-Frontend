@@ -39,6 +39,8 @@ src/
     api/types.ts               DTOs from docs/API.md
     api/<domain>.ts            sessions.ts, documents.ts, jobs.ts, auth.ts (one function per endpoint)
     sse.ts                     fetchSse() async generator of parsed events
+    sseStream.ts               stream state machine (status, events, error, abort), no React
+    useSseStream.ts            hook over sseStream: start(chatStreamTarget(...)), aborts on unmount
     auth/tokenStore.ts         get/set/clear token (only place touching localStorage)
     auth/AuthProvider.tsx      user state, login/logout, 401 handling
 e2e/
