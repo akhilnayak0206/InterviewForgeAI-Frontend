@@ -3,6 +3,10 @@
 # backend's CORS allows only http://localhost:3000. Usage: scripts/live-e2e.sh [playwright args]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Take the lock before looking at the port, so a second run waits for the first instead of failing on a busy port.
+if [ -z "${LIVE_E2E_LOCKED:-}" ]; then
+  exec env LIVE_E2E_LOCKED=1 flock /tmp/interviewforge-live.lock scripts/live-e2e.sh "$@"
+fi
 scripts/stack.sh up
 if ss -ltn 2>/dev/null | grep -q ':3000 '; then
   # Reuse a dev server already running from THIS checkout (same code); refuse anything else.
@@ -13,4 +17,4 @@ if ss -ltn 2>/dev/null | grep -q ':3000 '; then
     echo "port 3000 is used by another process. Stop it, then retry: live tests must run on 3000 for CORS."; exit 3
   fi
 fi
-exec flock /tmp/interviewforge-live.lock env PORT=3000 npx playwright test --project=live "$@"
+exec env PORT=3000 npx playwright test --project=live "$@"
