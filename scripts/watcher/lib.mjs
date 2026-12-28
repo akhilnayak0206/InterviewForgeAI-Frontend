@@ -42,3 +42,17 @@ export function priorityOf(issue) {
   const p = issue.labels.map((l) => l.name).find((n) => /^P[0-2]$/.test(n));
   return p ? Number(p[1]) : 9;
 }
+
+/** Replace (or insert) the "## Screenshots" section of a PR body. `markdown` is the new section content. */
+export function replaceScreenshotsSection(body = "", markdown) {
+  const section = `## Screenshots\n${markdown.trim()}\n`;
+  const re = /## Screenshots[\s\S]*?(?=\n## |$)/;
+  if (re.test(body)) return body.replace(re, section.trimEnd() + "\n");
+  const verified = body.indexOf("## Verified locally");
+  if (verified >= 0) return body.slice(0, verified) + section + "\n" + body.slice(verified);
+  return body.trimEnd() + "\n\n" + section;
+}
+
+export function captionFromFile(file) {
+  return file.replace(/\.png$/, "").replace(/^live-/, "").replace(/[-_]+/g, " ");
+}
