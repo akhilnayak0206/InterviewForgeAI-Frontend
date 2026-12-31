@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-// T6 (#17): toast and confirm dialog on the dev-only /_kit page.
+// T6 (#17): toast and confirm dialog on the dev-only /kit page.
 
 // Viewport only: the `shot` fixture captures the full page, which moves fixed toasts and dialogs.
 // The Next.js dev badge is hidden because it covers toasts at phone width.
@@ -14,7 +14,7 @@ const answers = (page: Page) => page.getByText(/^Answers:/);
 test.describe("toast", () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install();
-    await page.goto("/_kit");
+    await page.goto("/kit");
   });
 
   test("a success toast appears, keeps focus where it was and dismisses itself", async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe("toast", () => {
 
 test.describe("confirm dialog", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/_kit");
+    await page.goto("/kit");
     await opener(page).click();
     await expect(page.getByRole("dialog")).toBeVisible();
   });
@@ -95,7 +95,7 @@ for (const [name, setup] of [
 ] as const) {
   test(`toasts and dialog fit in ${name} mode`, async ({ page }) => {
     await setup(page);
-    await page.goto("/_kit");
+    await page.goto("/kit");
     await page.getByRole("button", { name: "Show success toast" }).click();
     await page.getByRole("button", { name: "Show error toast" }).click();
     await expect(toast(page, "Could not save the session.")).toBeInViewport({ ratio: 1 });

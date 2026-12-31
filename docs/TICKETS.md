@@ -31,13 +31,13 @@ Order matters: T1 and T2 first; then T3, T4, T5 can run in parallel; T6 and T8 a
 
 ### T5 (#16). UI kit v1 — primitives
 - `Button` (primary/secondary/ghost, loading state), `Input` (label, error text), `Card`, `Spinner`, `EmptyState`. Keyboard focus styles, accessible labels.
-- Dev-only `/_kit` page showing all components (excluded from nav) so reviewers can see them.
-- **AC:** each component renders its variants on `/_kit` · screenshot of `/_kit` · inputs expose label and error via aria attributes.
+- Dev-only `/kit` page showing all components (excluded from nav) so reviewers can see them.
+- **AC:** each component renders its variants on `/kit` · screenshot of `/kit` · inputs expose label and error via aria attributes.
 - Blocked by: T2.
 
 ### T6 (#17). UI kit v1 — feedback (Toast + ConfirmDialog)
 - `ToastProvider` + `useToast()` (success/error, auto-dismiss, `role="status"`), `ConfirmDialog` on native `<dialog>` (confirm/cancel, focus returns, Esc closes).
-- **AC:** toast appears and dismisses · confirm resolves true/false · Esc cancels · demonstrated on `/_kit` with screenshots.
+- **AC:** toast appears and dismisses · confirm resolves true/false · Esc cancels · demonstrated on `/kit` with screenshots.
 - Blocked by: T5.
 
 ### T7 (#18). Auth plumbing and route guard (no login UI)
@@ -46,9 +46,9 @@ Order matters: T1 and T2 first; then T3, T4, T5 can run in parallel; T6 and T8 a
 - Blocked by: T2, T3.
 
 ### T8 (#19). StreamingText component
-- Add `streamdown`; `components/ui/StreamingText.tsx` takes `text` (growing string) and `isStreaming`, renders markdown progressively with a subtle caret while streaming. Showcased on `/_kit` with a fake token stream.
+- Add `streamdown`; `components/ui/StreamingText.tsx` takes `text` (growing string) and `isStreaming`, renders markdown progressively with a subtle caret while streaming. Showcased on `/kit` with a fake token stream.
 - Keep it presentational: it never fetches; chat/interview feed it from `useSseStream` (T4).
-- **AC:** text grows token by token without layout jump · partial markdown (open code fence, half a list) renders without errors · caret disappears when `isStreaming` is false · screenshot mid-stream and finished on `/_kit`.
+- **AC:** text grows token by token without layout jump · partial markdown (open code fence, half a list) renders without errors · caret disappears when `isStreaming` is false · screenshot mid-stream and finished on `/kit`.
 - Blocked by: T5.
 
 ## Next

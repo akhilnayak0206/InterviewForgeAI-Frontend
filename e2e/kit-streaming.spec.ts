@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-// T8 (#19): StreamingText on /_kit. The page clock is frozen, so every test decides how many tokens have arrived.
+// T8 (#19): StreamingText on /kit. The page clock is frozen, so every test decides how many tokens have arrived.
 const TOKEN_MS = 40;
 const stream = (page: Page) => page.getByTestId("stream");
 const tokens = (page: Page, count: number) => page.clock.runFor(TOKEN_MS * count);
@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
     if (message.type() === "error") errors.push(message.text());
   });
   await page.clock.install();
-  await page.goto("/_kit");
+  await page.goto("/kit");
   await page.getByRole("button", { name: "Start" }).click();
 });
 

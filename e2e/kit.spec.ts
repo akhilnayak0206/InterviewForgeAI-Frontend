@@ -1,11 +1,11 @@
 import { expect, test } from "./fixtures";
 
-// T5 (#16): UI kit primitives on the dev-only /_kit page.
+// T5 (#16): UI kit primitives on the dev-only /kit page.
 test.beforeEach(async ({ page }) => {
-  await page.goto("/_kit");
+  await page.goto("/kit");
 });
 
-test("every component and variant renders on /_kit", async ({ page, shot }) => {
+test("every component and variant renders on /kit", async ({ page, shot }) => {
   for (const name of ["Primary", "Secondary", "Ghost", "Saving primary", "Saving secondary", "Saving ghost", "Disabled primary"]) {
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   }
@@ -55,7 +55,7 @@ test("keyboard focus is visible on buttons, links and inputs", async ({ page, sh
   await shot("focus-input");
 });
 
-test("/_kit is not linked from the app", async ({ page }) => {
+test("/kit is not linked from the app", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('a[href*="_kit"]')).toHaveCount(0);
+  await expect(page.locator('a[href="/kit"]')).toHaveCount(0);
 });

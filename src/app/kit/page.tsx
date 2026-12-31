@@ -24,7 +24,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-// /_kit (the folder is %5Fkit because Next.js ignores folders that start with "_"). Dev only, not linked anywhere.
+// /kit: dev only, not linked anywhere.
 export default function KitPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
