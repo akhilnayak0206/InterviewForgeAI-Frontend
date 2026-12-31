@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { StreamingDemo } from "./streaming-demo";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { ToastProvider } from "@/components/ui/toast";
+import { ConfirmDemo, ToastDemo } from "./feedback-demo";
 
 export const metadata = { title: "UI kit · InterviewForge" };
 
@@ -21,7 +24,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-// /_kit (the folder is %5Fkit because Next.js ignores folders that start with "_"). Dev only, not linked anywhere.
+// /kit: dev only, not linked anywhere.
 export default function KitPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
@@ -64,6 +67,16 @@ export default function KitPage() {
         </div>
       </Section>
 
+      <Section title="Toast">
+        <ToastProvider>
+          <ToastDemo />
+        </ToastProvider>
+      </Section>
+
+      <Section title="ConfirmDialog">
+        <ConfirmDemo />
+      </Section>
+
       <Section title="Card">
         <Card className="p-lg">
           <p className="font-medium">Card title</p>
@@ -88,6 +101,10 @@ export default function KitPage() {
 
       <Section title="Avatar">
         <Avatar initial="A" />
+      </Section>
+
+      <Section title="StreamingText">
+        <StreamingDemo />
       </Section>
     </main>
   );
