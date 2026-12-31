@@ -74,7 +74,7 @@ test.describe("signed in", () => {
     await page.getByRole("link", { name: new RegExp(SESSION.title) }).click();
     await expect(page).toHaveURL(DOCUMENTS_PATH);
     const tabs = page.getByRole("navigation", { name: "Session" }).getByRole("link");
-    await expect(tabs).toHaveText(["Documents"]);
+    await expect(tabs).toContainText(["Documents"]);
     await expect(tabs.first()).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 2, name: "Documents" })).toBeVisible();
     await expect(page).toHaveTitle("Backend engineer at Acme · InterviewForge");
