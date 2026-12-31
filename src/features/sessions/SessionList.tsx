@@ -7,6 +7,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
 import type { Session } from "@/lib/api/types";
+import { moveFocusOut } from "@/lib/moveFocusOut";
 import { SessionMeta, sessionTitle } from "./session";
 import { useDeleteSession, useIsDeletingSession } from "./useDeleteSession";
 import { useSessions } from "./useSessions";
@@ -88,14 +89,16 @@ export function SessionList({ emptyAction }: { emptyAction: ReactNode }) {
 function SessionRow({ session }: { session: Session }) {
   const rowRef = useRef<HTMLLIElement>(null);
   const { confirm, dialog } = useConfirm();
-  const { mutate, isPending } = useDeleteSession({ beforeRemove: () => rowRef.current && moveFocusOut(rowRef.current) });
+  const { mutate, isPending } = useDeleteSession({
+    beforeRemove: () => rowRef.current && moveFocusOut(rowRef.current, document.querySelector("h1")),
+  });
   const title = sessionTitle(session);
 
   async function askToDelete() {
     if (isPending) return;
     const confirmed = await confirm({
       title: `Delete “${title}”?`,
-      description: "Its messages are deleted too. This cannot be undone.",
+      description: "Its messages and documents are deleted too. This cannot be undone.",
       confirmLabel: "Delete session",
       danger: true,
     });
@@ -124,16 +127,6 @@ function SessionRow({ session }: { session: Session }) {
       {dialog}
     </li>
   );
-}
-
-/** Moves the focus from a row that is about to go to the next row, the previous one, or the page heading. */
-function moveFocusOut(row: HTMLElement) {
-  const focused = document.activeElement;
-  if (focused && focused !== document.body && !row.contains(focused)) return;
-  const neighbour = row.nextElementSibling ?? row.previousElementSibling;
-  const target = neighbour?.querySelector("button") ?? document.querySelector("h1");
-  if (target?.tagName === "H1") target.tabIndex = -1;
-  target?.focus({ preventScroll: true });
 }
 
 function TrashIcon() {

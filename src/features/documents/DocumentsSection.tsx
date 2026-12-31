@@ -1,11 +1,16 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
 import type { Document } from "@/lib/api/types";
+import { moveFocusOut } from "@/lib/moveFocusOut";
 import { AddDocument } from "./AddDocument";
 import { documentName, formatSize, readingProblem, STATUS_LABELS, TYPE_LABELS } from "./document";
+import { DocumentTextDialog } from "./DocumentTextDialog";
+import { useDeleteDocument } from "./useDeleteDocument";
 import { useDocuments } from "./useDocuments";
 
 export function DocumentsSection({ sessionId }: { sessionId: string }) {
@@ -17,7 +22,7 @@ export function DocumentsSection({ sessionId }: { sessionId: string }) {
       </h2>
       <AddDocument sessionId={sessionId} documents={documents} />
       {documents ? (
-        <DocumentList documents={documents} />
+        <DocumentList sessionId={sessionId} documents={documents} />
       ) : error ? (
         <div className="flex flex-col items-center gap-md py-lg text-center">
           <div role="alert">
@@ -35,7 +40,7 @@ export function DocumentsSection({ sessionId }: { sessionId: string }) {
   );
 }
 
-function DocumentList({ documents }: { documents: Document[] }) {
+function DocumentList({ sessionId, documents }: { sessionId: string; documents: Document[] }) {
   if (documents.length === 0) {
     return (
       <EmptyState
@@ -47,18 +52,40 @@ function DocumentList({ documents }: { documents: Document[] }) {
   return (
     <ul aria-label="Documents" className="flex flex-col gap-sm">
       {documents.map((document) => (
-        <DocumentRow key={document.id} document={document} />
+        <DocumentRow key={document.id} sessionId={sessionId} document={document} />
       ))}
     </ul>
   );
 }
 
-function DocumentRow({ document }: { document: Document }) {
+function DocumentRow({ sessionId, document }: { sessionId: string; document: Document }) {
+  const rowRef = useRef<HTMLLIElement>(null);
+  const [viewing, setViewing] = useState(false);
+  const { confirm, dialog } = useConfirm();
+  const { mutate, isPending } = useDeleteDocument(sessionId, {
+    beforeRemove: () => rowRef.current && moveFocusOut(rowRef.current, rowRef.current.closest("section")?.querySelector("h2")),
+  });
+  const name = documentName(document);
   const problem = readingProblem(document);
+
+  // Next.js keeps this page alive after leaving it. Without this, the dialog would still be open on return.
+  useLayoutEffect(() => () => setViewing(false), []);
+
+  async function askToDelete() {
+    if (isPending) return;
+    const confirmed = await confirm({
+      title: `Delete “${name}”?`,
+      description: "It will be removed from this session. This cannot be undone.",
+      confirmLabel: "Delete document",
+      danger: true,
+    });
+    if (confirmed) mutate(document.id);
+  }
+
   return (
-    <li className="flex flex-col gap-xs rounded-card border border-border bg-surface p-md">
+    <li ref={rowRef} className="flex flex-col gap-xs rounded-card border border-border bg-surface p-md">
       <div className="flex items-start justify-between gap-md">
-        <p className="line-clamp-2 min-w-0 font-medium wrap-anywhere">{documentName(document)}</p>
+        <p className="line-clamp-2 min-w-0 font-medium wrap-anywhere">{name}</p>
         <p className={`shrink-0 text-sm ${document.status === "failed" ? "text-danger" : "text-muted"}`}>
           {STATUS_LABELS[document.status]}
         </p>
@@ -67,6 +94,23 @@ function DocumentRow({ document }: { document: Document }) {
         {TYPE_LABELS[document.document_type]} · {formatSize(document.file_size)}
       </p>
       {problem && <p className="text-sm">{problem}</p>}
+      <div className="mt-xs flex flex-wrap gap-sm">
+        <Button variant="secondary" aria-label={`View text of ${name}`} className="min-h-11" onClick={() => setViewing(true)}>
+          View text
+        </Button>
+        {/* aria-disabled, not disabled: a disabled button would drop the keyboard focus. */}
+        <Button
+          variant="secondary"
+          aria-label={`Delete ${name}`}
+          aria-disabled={isPending}
+          className="min-h-11 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+          onClick={askToDelete}
+        >
+          {isPending ? "Deleting…" : "Delete"}
+        </Button>
+      </div>
+      {viewing && <DocumentTextDialog document={document} onClose={() => setViewing(false)} />}
+      {dialog}
     </li>
   );
 }

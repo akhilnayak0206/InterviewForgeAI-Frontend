@@ -84,7 +84,7 @@ test("asks first, naming the session, and does not open it", async ({ page }) =>
   await deleteButton(page, "Session 2").click();
   const dialog = page.getByRole("dialog", { name: "Delete “Session 2”?" });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveAccessibleDescription(/cannot be undone/);
+  await expect(dialog).toHaveAccessibleDescription("Its messages and documents are deleted too. This cannot be undone.");
   await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
   await expect(page).toHaveURL("/");
   expect(deleted).toEqual([]);
