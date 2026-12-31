@@ -1,6 +1,6 @@
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getApiClient } from "@/lib/api";
-import { listDocuments, uploadDocument } from "@/lib/api/documents";
+import { getDocument, listDocuments, uploadDocument } from "@/lib/api/documents";
 import type { Document, DocumentType } from "@/lib/api/types";
 import { documentKeys, mimeTypeOf } from "./document";
 
@@ -19,6 +19,14 @@ async function listAllDocuments(sessionId: string): Promise<Document[]> {
 
 export function useDocuments(sessionId: string) {
   return useQuery({ queryKey: documentKeys.list(sessionId), queryFn: () => listAllDocuments(sessionId) });
+}
+
+export function useDocumentDetail(id: string) {
+  return useQuery({
+    queryKey: documentKeys.detail(id),
+    queryFn: () => getDocument(getApiClient(), id),
+    networkMode: "always", // offline: say so, instead of loading forever
+  });
 }
 
 export type Upload = { file: File; type: DocumentType };
