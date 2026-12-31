@@ -43,7 +43,7 @@ src/
     sseStream.ts               stream state machine (status, events, error, abort), no React
     useSseStream.ts            hook over sseStream: start(chatStreamTarget(...)), aborts on unmount
     auth/tokenStore.ts         get/set/clear token (only place touching localStorage)
-    auth/AuthProvider.tsx      user state, login/logout, 401 handling
+    auth/AuthProvider.tsx      useAuth(): user, status, logout. A 401 clears tokenStore, which signs out everywhere
 e2e/
   fixtures.ts                  mockApi(), signedIn fixture, sse() response builder
   *.spec.ts
@@ -54,7 +54,7 @@ e2e/
 - **Trailing slashes:** only `lib/api/*` builds URLs, and it uses the paths exactly as in `docs/API.md` (collection routes end in `/`, interview route does not).
 - **Login is form-encoded** (`username` = email); everything else JSON; upload is multipart field `file`.
 - **Errors:** every failure becomes `ApiError`; UI shows `error.message`. 422 `detail[]` is mapped to `fieldErrors`. SSE `error` events surface as the same type. HTTP 200 with a stream `error` event is still an error.
-- **401** anywhere → clear token, redirect to `/login?reason=expired`.
+- **401** anywhere → clear token, redirect to `/login?reason=expired`. Pages under `(app)` are guarded by `features/auth/AuthGuard`; nothing else needs to check. Each page there exports `instant = false` (the guard hides it during prerendering).
 - **Loading/empty/error:** every data view renders all three using the kit (`Spinner`, `EmptyState`, inline error with retry).
 - **Streams:** abort on unmount (`AbortController`); never lose a typed answer on failure.
 - **Tests:** each story ships a Playwright spec per acceptance criterion with stubbed API, screenshots via `page.screenshot` into `test-results/`.
