@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { SignUpForm } from "@/features/auth/SignUpForm";
+
 export const metadata = {
   title: "Sign up · InterviewForge",
 };
@@ -5,12 +8,17 @@ export const metadata = {
 // GuestOnly hides this page until we know nobody is signed in, so there is nothing to validate at build time.
 export const instant = false;
 
-// Placeholder. The real form arrives in Epic 1.
 export default function SignupPage() {
   return (
-    <section className="flex flex-col gap-sm">
+    <section className="flex flex-col gap-md">
       <h1 className="text-xl font-semibold">Sign up</h1>
-      <p className="text-sm text-muted">The sign-up form arrives in Epic 1.</p>
+      <SignUpForm />
+      <p className="text-center text-sm text-muted">
+        Already have an account?{" "}
+        <Link href="/login" className="font-medium text-brand underline">
+          Log in
+        </Link>
+      </p>
     </section>
   );
 }
