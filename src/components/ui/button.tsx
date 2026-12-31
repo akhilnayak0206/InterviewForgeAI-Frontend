@@ -1,9 +1,13 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { Spinner } from "./spinner";
 
-// "primary" = filled call to action. "ghost" = quiet control for nav bars.
+// "primary" = the main action. "secondary" = the alternative next to it. "ghost" = quiet control for nav bars.
 const variantClasses = {
-  primary: "rounded-control bg-brand px-md py-sm text-sm font-medium text-brand-foreground",
+  primary:
+    "rounded-control border border-transparent bg-brand px-md py-sm text-sm font-medium text-brand-foreground enabled:hover:opacity-90",
+  secondary:
+    "rounded-control border border-field bg-surface px-md py-sm text-sm font-medium text-foreground enabled:hover:bg-background",
   ghost: "flex items-center gap-sm rounded-control px-sm py-xs text-sm text-foreground hover:bg-background",
 } as const;
 
@@ -11,15 +15,34 @@ export type ButtonVariant = keyof typeof variantClasses;
 
 type Common = { variant?: ButtonVariant; className?: string; children: ReactNode };
 
+/** `loading` disables the button and shows a spinner over the label, so the width does not jump. */
 export function Button({
   variant = "primary",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...rest
-}: Common & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: Common & ComponentProps<"button"> & { loading?: boolean }) {
   return (
-    <button type="button" className={`${variantClasses[variant]} ${className}`} {...rest}>
-      {children}
+    <button
+      type="button"
+      {...rest}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={`relative disabled:cursor-not-allowed ${loading ? "" : "disabled:opacity-60"} ${variantClasses[variant]} ${className}`}
+    >
+      {loading ? (
+        <>
+          {/* Invisible but still the accessible name. */}
+          <span className="opacity-0">{children}</span>
+          <span className="absolute inset-0 flex items-center justify-center">
+            <Spinner label={null} className="size-4" />
+          </span>
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }
