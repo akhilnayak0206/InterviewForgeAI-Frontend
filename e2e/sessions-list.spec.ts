@@ -64,9 +64,9 @@ test("shows title, status and created date, newest first", async ({ page }) => {
 test("the whole row opens the session", async ({ page }) => {
   await mockSessions(page, () => sessions(2));
   await page.goto("/");
-  const row = rows(page).first();
-  const box = (await row.boundingBox())!;
-  await row.click({ position: { x: box.width - 6, y: box.height - 6 } }); // far corner, away from the text
+  const link = rows(page).first().getByRole("link"); // everything but the delete button (#43)
+  const box = (await link.boundingBox())!;
+  await link.click({ position: { x: box.width - 6, y: box.height - 6 } }); // far corner, away from the text
   await expect(page).toHaveURL(/\/sessions\/s2$/); // the page itself is #41
 });
 
@@ -75,8 +75,7 @@ test("a session opens with the keyboard and shows a focus ring", async ({ page, 
   await page.goto("/");
   await expect(rows(page)).toHaveCount(2);
   await page.getByRole("button", { name: "New session" }).focus();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab"); // row 1, its delete button, row 2
   const link = rows(page).nth(1).getByRole("link");
   await expect(link).toBeFocused();
   await expect(link).toHaveCSS("outline-style", "solid");

@@ -36,7 +36,7 @@ Emails ending in reserved names (`.test`, `.example`, `.invalid`, `.localhost`) 
 | POST | `/sessions/` | `{title?: "Untitled Session"(≤256)}` → 201 `Session` |
 | GET | `/sessions/?page&page_size` | `{items: Session[], total, page, page_size}` |
 | GET | `/sessions/{id}` | 403 someone else's, 404 deleted or unknown, 422 when the id is not a UUID (technical message, don't show it) |
-| DELETE | `/sessions/{id}` | soft-deletes session + its messages; returns the Session |
+| DELETE | `/sessions/{id}` | soft-deletes session + its messages, no restore; returns the Session. 404 when already deleted |
 
 `Session = {id, user_id, title, status: draft|active|completed|archived, summary|null, created_at, updated_at}`
 (No update/rename endpoint exists. A newly created session has `status: "active"` — verified against the live backend. Whether the workflow ever changes it afterwards was not verified.)

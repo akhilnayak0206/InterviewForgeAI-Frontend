@@ -57,6 +57,7 @@ e2e/
 - **401** anywhere → clear token, redirect to `/login?reason=expired`. Pages under `(app)` are guarded by `features/auth/AuthGuard`; nothing else needs to check. Pages under `(auth)` sit behind the opposite, `features/auth/GuestOnly`: anyone with a token goes to `/`. Every page in both groups exports `instant = false` (the guard hides it during prerendering).
 - **Forms:** plain `<form noValidate>` read with `FormData`, a TanStack mutation, `useFieldErrors` for messages and focus, `FormError` for a failed request. No form library. A 422 or 409 on a field is shown in our own words, not the backend's. Emails always go through `normalizeEmail` (the backend is case-sensitive).
 - **Loading/empty/error:** every data view renders all three using the kit (`Spinner`, `EmptyState`, inline error with retry).
+- **Results of an action:** `useToast()` works on every page (`ToastProvider` is in `app/providers.tsx`). Ask first with `useConfirm()`, with `danger: true` for anything that cannot be undone.
 - **Streams:** abort on unmount (`AbortController`); never lose a typed answer on failure.
 - **Tests:** each story ships a Playwright spec per acceptance criterion with stubbed API, screenshots via `page.screenshot` into `test-results/`.
 - **Env:** `NEXT_PUBLIC_API_URL` only, read through `lib/config.ts`. Never commit `.env*`.
