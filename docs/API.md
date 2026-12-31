@@ -35,7 +35,7 @@ Emails ending in reserved names (`.test`, `.example`, `.invalid`, `.localhost`) 
 |---|---|---|
 | POST | `/sessions/` | `{title?: "Untitled Session"(≤256)}` → 201 `Session` |
 | GET | `/sessions/?page&page_size` | `{items: Session[], total, page, page_size}` |
-| GET | `/sessions/{id}` | 404 / 403 |
+| GET | `/sessions/{id}` | 403 someone else's, 404 deleted or unknown, 422 when the id is not a UUID (technical message, don't show it) |
 | DELETE | `/sessions/{id}` | soft-deletes session + its messages; returns the Session |
 
 `Session = {id, user_id, title, status: draft|active|completed|archived, summary|null, created_at, updated_at}`

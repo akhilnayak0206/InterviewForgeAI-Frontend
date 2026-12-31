@@ -29,7 +29,7 @@ src/
     (auth)/login, signup/      public pages (centred card layout)
     (app)/layout.tsx           guarded shell: nav bar + content
     (app)/page.tsx             dashboard (Epic 2)
-    (app)/sessions/[id]/       session hub with tabs (Epics 3–6)
+    (app)/sessions/[id]/       session hub, uses useSession(id); tabs arrive in Epics 3–6
     kit/                       /kit: every UI component and variant, dev only (404 in production)
   components/ui/               Button, Input, Card, Spinner, EmptyState, Toast, ConfirmDialog
   features/<epic>/             feature components + hooks (auth, sessions, documents, interview, chat)
