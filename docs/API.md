@@ -90,14 +90,14 @@ The workflow retrieves from the user's **indexed** documents linked to the sessi
 ## Documents
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/documents/upload?document_type=resume\|job_description[&session_id=<uuid>]` | `multipart/form-data`, field **`file`**. resume = PDF only; JD = PDF or `.txt`. ≤10 MB, PDF magic bytes checked. Synchronous extraction. 201 `Document`. 400 bad type/empty, 413 too big, **409 duplicate file** |
+| POST | `/documents/upload?document_type=resume\|job_description[&session_id=<uuid>]` | `multipart/form-data`, field **`file`**. resume = PDF only; JD = PDF or `.txt`. ≤10 MB, PDF magic bytes checked. Synchronous extraction. 201 `Document`. 400 bad type/empty, 413 too big, **409 duplicate file** (same contents in the same session, also as the other type or if the first one failed). An unreadable file is a **201 with `status: "failed"`**. The part's type must be exactly `application/pdf` or `text/plain`: a charset is refused |
 | GET | `/documents/?session_id&document_type&page&page_size` | list |
 | GET | `/documents/{id}` | `Document` + `extracted_text` |
 | DELETE | `/documents/{id}` | soft-delete |
 | POST | `/documents/{id}/embed` | 202 `Job`. Only if status is `processed` or `indexed` (else 400). Re-embeds when indexed |
 
 `Document = {id, user_id, session_id|null, document_type, original_filename, mime_type, file_size, status, page_count|null, error_message|null, created_at, updated_at}`
-`status`: `uploading → uploaded → extracting → processed → embedding → indexed` (or `failed` — show `error_message`).
+`status`: `uploading → uploaded → extracting → processed → embedding → indexed` (or `failed` — `error_message` can contain server paths, so only show known ones).
 
 ## Jobs (background work, ARQ worker must be running)
 | Method | Path | Notes |
