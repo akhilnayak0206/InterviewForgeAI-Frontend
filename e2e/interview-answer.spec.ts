@@ -283,13 +283,14 @@ test("reload while a question is open: the question and the last feedback again,
   expect(server.sent).toEqual([]);
 });
 
-test("a long table in the feedback is shown completely", async ({ page }) => {
+test("a long table in the feedback is shown completely", async ({ page, shot }) => {
   const rows = Array.from({ length: 15 }, (_, i) => `| Area ${i + 1} | Details |`).join("\n");
   await open(page, question(2, { previous_feedback: `| Area | Expected |\n| --- | --- |\n${rows}` }));
   const table = page.getByRole("table");
   await expect(table.getByRole("row")).toHaveCount(16);
   const hidden = await table.evaluate((el) => el.parentElement!.scrollHeight - el.parentElement!.clientHeight);
   expect(hidden).toBeLessThanOrEqual(1);
+  await shot("long-table");
 });
 
 test("a score of 0 is shown", async ({ page }) => {
@@ -314,7 +315,7 @@ test("closing warns while an answer is typed, also from the dashboard", async ({
   expect(await warnsOnClose(page)).toBe(true);
 });
 
-test("moving around in the app never loses a typed answer", async ({ page }) => {
+test("moving around in the app never loses a typed answer", async ({ page, shot }) => {
   await open(page);
   await answer(page).fill(ANSWER);
   // More pages than Next.js keeps alive.
@@ -327,6 +328,7 @@ test("moving around in the app never loses a typed answer", async ({ page }) => 
   await page.getByRole("link", { name: "Backend engineer at Acme" }).click();
   await expect(answer(page)).toBeVisible(); // Next.js keeps pages that were left in the DOM, hidden
   await expect(answer(page)).toHaveValue(ANSWER);
+  await shot("kept-after-leaving");
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await page.goForward();
