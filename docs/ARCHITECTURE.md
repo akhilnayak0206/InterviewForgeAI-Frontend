@@ -30,6 +30,7 @@ src/
     (app)/layout.tsx           guarded shell: nav bar + content
     (app)/page.tsx             dashboard (Epic 2)
     (app)/sessions/[id]/       session hub with tabs (Epics 3–6)
+    %5Fkit/                    /_kit: every UI component and variant, dev only (404 in production)
   components/ui/               Button, Input, Card, Spinner, EmptyState, Toast, ConfirmDialog
   features/<epic>/             feature components + hooks (auth, sessions, documents, interview, chat)
   lib/
