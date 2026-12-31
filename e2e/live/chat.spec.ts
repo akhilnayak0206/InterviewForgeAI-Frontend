@@ -2,13 +2,14 @@ import type { Page } from "@playwright/test";
 import { createApiClient } from "../../src/lib/api/client";
 import { chatStreamTarget } from "../../src/lib/api/chat";
 import { getInterview, interviewStreamTarget } from "../../src/lib/api/interview";
-import { listMessages } from "../../src/lib/api/messages";
+import { createMessage, listMessages } from "../../src/lib/api/messages";
 import { createSession } from "../../src/lib/api/sessions";
 import type { ChatStreamEvent, InterviewStreamEvent } from "../../src/lib/api/types";
 import { createSseStream } from "../../src/lib/sseStream";
 import { API_URL, expect, test } from "./fixtures";
 
-// E5-1 (#52) against the REAL backend and AI, one screenshot per step. Seven short chat messages, one interview.
+// E5-1 (#52) against the REAL backend, one screenshot per step. The tests marked "AI" use it for seven short chat
+// messages and one interview. The provider allows few requests a day, so run the others with: chat -g "without AI"
 const RESUME = "Made-up resume: backend engineer, five years of Python, FastAPI, PostgreSQL and Redis.";
 const slow = { timeout: 60_000 };
 
@@ -25,7 +26,7 @@ const clickOnceWriting = (page: Page, selector: string) =>
     }, 10);
   }, selector);
 
-test("chat, stop, and chat around an interview", async ({ page, liveUser, shot }) => {
+test("AI: chat, stop, and chat around an interview", async ({ page, liveUser, shot }) => {
   const client = createApiClient({ baseUrl: API_URL, getToken: () => liveUser.token });
   const session = await createSession(client, { title: "Backend engineer at Acme" });
   const items = page.getByRole("list", { name: "Messages" }).locator(":scope > li");
@@ -110,7 +111,7 @@ test("chat, stop, and chat around an interview", async ({ page, liveUser, shot }
   await page.screenshot({ path: "test-results/live-chat-09-phone-opens-at-latest.png" });
 });
 
-test("lost connection, leaving the tab, and what the server keeps", async ({ page, context, liveUser, shot }) => {
+test("AI: lost connection, leaving the tab, and what the server keeps", async ({ page, context, liveUser, shot }) => {
   const client = createApiClient({ baseUrl: API_URL, getToken: () => liveUser.token });
   const session = await createSession(client, { title: "Data engineer at a bank" });
   const items = page.getByRole("list", { name: "Messages" }).locator(":scope > li");
@@ -152,4 +153,51 @@ test("lost connection, leaving the tab, and what the server keeps", async ({ pag
   await ended;
   await page.waitForTimeout(3000);
   console.log("cut off early:", (await stored(other.id)).map(({ role, content }) => `${role}: ${content}`));
+});
+
+test("without AI: empty, typed, offline, a long conversation, phone", async ({ page, context, liveUser, shot }) => {
+  const client = createApiClient({ baseUrl: API_URL, getToken: () => liveUser.token });
+  const session = await createSession(client, { title: "Backend engineer at Acme" });
+  const items = page.getByRole("list", { name: "Messages" }).locator(":scope > li");
+  const field = page.getByLabel("Your message");
+  const shotScreen = (step: string) => page.screenshot({ path: `test-results/live-chat-${step}.png` });
+
+  await page.goto(`/sessions/${session.id}/chat`);
+  await expect(page.getByText("Talk to the interviewer")).toBeVisible();
+  await shot("a1-empty");
+  await page.getByRole("button", { name: "Start with an easy question." }).click();
+  await shot("a2-typed");
+  await context.setOffline(true);
+  await field.press("Enter");
+  await expect(page.getByText("No reply. The connection was lost.")).toBeVisible();
+  await shot("a3-offline");
+  await context.setOffline(false);
+  expect((await listMessages(client, session.id)).total).toBe(0); // it never reached the server
+  await page.reload();
+  await expect(page.getByText("Talk to the interviewer")).toBeVisible();
+
+  // The limit is the server's, checked before anything is saved or sent to the AI.
+  const tooLong = await createSseStream<ChatStreamEvent>(() => client).start(chatStreamTarget(session.id, "a".repeat(50_001)));
+  expect(tooLong.error?.status).toBe(422);
+  expect((await listMessages(client, session.id)).total).toBe(0);
+  await field.fill("a".repeat(50_001));
+  await expect(page.getByText("Use 50,000 characters or fewer.")).toBeVisible();
+  await shotScreen("a4-too-long");
+
+  for (let n = 1; n <= 28; n++) {
+    await createMessage(client, session.id, { role: "user", content: `Made-up answer ${n}.` });
+    await createMessage(client, session.id, { role: "assistant", content: `Good. **Question ${n + 1}:** what is step ${n + 1}?` });
+  }
+  await page.reload();
+  await expect(items).toHaveCount(50);
+  await expect(items.last()).toContainText("Question 29:");
+  await expect(items.last()).toBeInViewport();
+  await shotScreen("a5-opens-at-latest");
+  await page.getByRole("button", { name: "Load earlier" }).click();
+  await expect(items).toHaveCount(56);
+  await shotScreen("a6-earlier-loaded");
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.reload();
+  await expect(items.last()).toBeInViewport();
+  await shotScreen("a7-phone");
 });
