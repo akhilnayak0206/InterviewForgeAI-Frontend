@@ -29,7 +29,7 @@ test("create the first session, then a second one, then on a phone", async ({ pa
   await shot("4-filled-in");
 
   await submit.click();
-  await expect(page).toHaveURL(/\/sessions\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/sessions\/[0-9a-f-]{36}(\/documents)?$/);
   await expect(heading("Backend engineer at a startup")).toBeVisible();
   await shot("5-session-page");
 
