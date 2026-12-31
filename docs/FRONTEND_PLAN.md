@@ -36,6 +36,7 @@ Playwright against local stack: signup→login→create session→upload sample 
 - The interview stream also emits a `__interrupt__` stage when it pauses for an answer. Ignore it in the UI.
 - Interview SSE errors arrive as HTTP 200 + `error` event; chat too.
 - Duplicate upload → 409 (UI should say "already uploaded").
+- **Emails are case-sensitive** (checked live in #35: the same address in capitals gets a 401). The app lowercases every email, so an account created outside the app with capitals cannot log in here. The backend should normalise emails.
 - `.env.example` lists origins 3000 and 5173; actual default is 3000 only.
 - Frontend (T3): `.env.example` does not exist in the repo, and `.gitignore`'s `.env*` would hide it anyway. Local setup has to say to set `NEXT_PUBLIC_API_URL` in `.env.local`.
 - Frontend (T3): shapes that `docs/API.md` leaves open are typed as assumptions: `interview` `done.current_question` / `previous_feedback` as `string`, `DocumentDetail.extracted_text` as `string | null`, `Job.payload` / `result` as objects. Confirm against the backend.
