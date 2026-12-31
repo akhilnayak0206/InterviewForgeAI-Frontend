@@ -3,11 +3,14 @@ import type { ComponentProps, ReactNode } from "react";
 import { Spinner } from "./spinner";
 
 // "primary" = the main action. "secondary" = the alternative next to it. "ghost" = quiet control for nav bars.
+// "danger" = confirms something that cannot be undone.
 const variantClasses = {
   primary:
     "rounded-control border border-transparent bg-brand px-md py-sm text-sm font-medium text-brand-foreground enabled:hover:opacity-90",
   secondary:
     "rounded-control border border-field bg-surface px-md py-sm text-sm font-medium text-foreground enabled:hover:bg-background",
+  danger:
+    "rounded-control border border-transparent bg-danger px-md py-sm text-sm font-medium text-danger-foreground enabled:hover:opacity-90",
   ghost: "flex items-center gap-sm rounded-control px-sm py-xs text-sm text-foreground hover:bg-background",
 } as const;
 
