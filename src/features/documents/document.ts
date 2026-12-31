@@ -7,6 +7,8 @@ export const documentKeys = {
   detail: (id: string) => [...documentKeys.all, "detail", id] as const,
   /** Mutation key. */
   upload: (sessionId: string) => [...documentKeys.all, "upload", sessionId] as const,
+  /** Mutation key. */
+  prepare: (sessionId: string) => [...documentKeys.all, "prepare", sessionId] as const,
 };
 
 export const TYPE_LABELS: Record<DocumentType, string> = {
@@ -18,7 +20,7 @@ export const STATUS_LABELS: Record<DocumentStatus, string> = {
   uploading: "Reading",
   uploaded: "Reading",
   extracting: "Reading",
-  processed: "Read",
+  processed: "Not prepared",
   embedding: "Preparing",
   indexed: "Ready",
   failed: "Couldn't read",
@@ -27,6 +29,10 @@ export const STATUS_LABELS: Record<DocumentStatus, string> = {
 export const documentName = (document: Document) => document.original_filename.trim() || "Unnamed file";
 
 export const isUnread = ({ status }: Document) => STATUS_LABELS[status] === "Reading";
+
+/** A document is also `failed` when it was read but could not be prepared. Its text is there then. */
+export const couldNotRead = ({ status, error_message }: Document) =>
+  status === "failed" && !error_message?.startsWith("Embedding failed:");
 
 const MB = 1024 * 1024;
 const MAX_BYTES = 10 * MB;
@@ -71,12 +77,12 @@ const KNOWN_FAILURES = new Map([
 
 /** What to tell the user about a document that was not read, or null when there is nothing to say. */
 export function readingProblem(document: Document): string | null {
-  // The backend answers an upload only after reading the file, so this state normally never shows. A
-  // password-protected PDF makes it crash and stay here (see "Backend gaps" in docs/FRONTEND_PLAN.md).
+  // The backend answers an upload only after reading the file, so this only shows when it was stopped halfway, and
+  // for password-protected PDFs from before it could handle those.
   if (isUnread(document)) {
     return "If this doesn't change, the file may be password-protected or damaged. Add a copy that opens without a password.";
   }
-  if (document.status !== "failed") return null;
+  if (!couldNotRead(document)) return null;
   const message = document.error_message ?? "";
   const extra = KNOWN_FAILURES.get(message);
   return extra === undefined
@@ -89,7 +95,7 @@ export function duplicateMessage(file: File, type: DocumentType, documents: Docu
   // The backend compares contents and doesn't say which document matched. The same contents have the same size.
   const sameSize = documents.filter((document) => document.file_size === file.size);
   const match = sameSize.length === 1 ? sameSize[0] : undefined;
-  if (match && (match.status === "failed" || isUnread(match))) {
+  if (match && (couldNotRead(match) || isUnread(match))) {
     return "You already added this file, but it couldn't be read. Add a different copy of it.";
   }
   if (match && match.document_type !== type) {

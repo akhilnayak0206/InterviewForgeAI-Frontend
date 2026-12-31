@@ -50,13 +50,13 @@ test("add documents: empty, resume, job description, scanned, damaged, password,
   await choose("Resume");
   await shot("2-type-chosen");
   await input.setInputFiles(resume);
-  await expect(rows).toHaveText([/^sample-resume\.pdfReadResume · \d+ B/]);
+  await expect(rows).toHaveText([/^sample-resume\.pdf(Preparing|Ready)Resume · \d+ B/]);
   await expect(page.getByText("sample-resume.pdf was added.")).toBeVisible();
   await shot("3-resume-added");
 
   await choose("Job description");
   await input.setInputFiles(file("sample-job.txt", "Made-up job: build APIs in Python.", "text/plain;charset=utf-8"));
-  await expect(rows.first()).toHaveText(/^sample-job\.txtReadJob description · \d+ B/);
+  await expect(rows.first()).toHaveText(/^sample-job\.txt(Preparing|Ready)Job description · \d+ B/);
   await shot("4-job-description-added");
 
   await choose("Resume");
@@ -87,14 +87,16 @@ test("add documents: empty, resume, job description, scanned, damaged, password,
   await expect(rows).toHaveCount(4);
   await shot("9-not-a-real-pdf");
 
-  // The backend crashes on these today (see "Backend gaps"): an error, and the file stays listed as unread.
   const hex = (byte: string, count: number) => `<${byte.repeat(count)}>`;
   const encrypt = `/ID[${hex("01", 16)}${hex("01", 16)}]/Encrypt<</Filter/Standard/V 1/R 2/P -44/O${hex("ab", 32)}/U${hex("cd", 32)}>>`;
-  await input.setInputFiles(file("with-password.pdf", pdf("BT ET", encrypt)));
-  await expect(alert).toContainText("this file may not have been added");
-  await expect(rows.first()).toContainText("the file may be password-protected");
+  const locked = file("with-password.pdf", pdf("BT ET", encrypt));
+  await input.setInputFiles(locked);
+  await expect(rows.first()).toContainText("Couldn't read");
+  await expect(rows.first()).toContainText("PDF is password-protected. Please upload an unprotected PDF.");
+  await expect(alert).toHaveCount(0);
   await shot("10-password-protected");
-  await page.getByRole("button", { name: "Try again" }).click();
+  await choose("Resume");
+  await input.setInputFiles(locked);
   await expect(alert).toContainText("You already added this file, but it couldn't be read.");
   await shot("11-password-protected-again");
 

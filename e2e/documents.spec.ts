@@ -39,7 +39,7 @@ const down: MockResponse = { status: 503, json: { detail: "BACKEND TEXT" } };
 
 /**
  * Opens the page over `documents` (newest first). Without `upload`, an upload is stored and answered like the
- * backend does; with it, the test decides.
+ * backend does; with it, the test decides. Preparing a document finishes at once (see documents-ready.spec.ts).
  */
 async function open(
   page: Page,
@@ -58,6 +58,12 @@ async function open(
       const size = Number(params.get("page_size"));
       const items = documents.slice((number - 1) * size, number * size);
       return { json: { items, total: documents.length, page: number, page_size: size } };
+    },
+    "GET /jobs/": { json: { items: [], total: 0, page: 1, page_size: 100 } },
+    "POST /documents/d1/embed": () => {
+      const index = documents.findIndex(({ id }) => id === "d1");
+      documents[index] = { ...documents[index], status: "indexed" };
+      return { status: 202, json: { status: "pending", created_at: new Date().toISOString(), started_at: null } };
     },
     "POST /documents/upload": (route) => {
       const params = new URL(route.request().url()).searchParams;
@@ -79,6 +85,8 @@ async function open(
 
 /** The buttons at the end of every row. */
 const BUTTONS = "View textDelete";
+const PREPARING = "Getting this document ready for the interview.";
+const NOT_PREPARED = "Prepare this document so that the interview can use it.";
 const rows = (page: Page) => page.getByRole("list", { name: "Documents" }).getByRole("listitem");
 const input = (page: Page) => page.getByLabel("Choose a file");
 const alert = (page: Page) => page.getByRole("main").getByRole("alert");
@@ -115,7 +123,7 @@ test("no documents: says what to add and why; types and limit are visible first"
 test("lists name, type, size and status", async ({ page }) => {
   await open(page, [
     doc(6, { status: "extracting" }),
-    doc(5, { status: "embedding", file_size: 10 * MB }),
+    doc(5, { status: "embedding", file_size: 10 * MB, updated_at: new Date().toISOString() }),
     doc(4, { status: "indexed", file_size: 900 }),
     doc(3, { status: "failed", error_message: SCANNED }),
     doc(2, { document_type: "job_description", original_filename: "job.txt" }),
@@ -123,11 +131,11 @@ test("lists name, type, size and status", async ({ page }) => {
   ]);
   await expect(rows(page)).toHaveText([
     /^file-6.pdfReadingResume · 2 KBIf this doesn't change, the file may be password-protected/,
-    `file-5.pdfPreparingResume · 10.0 MB${BUTTONS}`,
+    `file-5.pdfPreparingResume · 10.0 MB${PREPARING}${BUTTONS}`,
     `file-4.pdfReadyResume · 900 B${BUTTONS}`,
     `file-3.pdfCouldn't readResume · 2 KB${SCANNED}${BUTTONS}`,
-    `job.txtReadJob description · 2 KB${BUTTONS}`,
-    `Unnamed fileReadResume · 2 KB${BUTTONS}`,
+    `job.txtNot preparedJob description · 2 KB${NOT_PREPARED}${BUTTONS}Prepare`,
+    `Unnamed fileNot preparedResume · 2 KB${NOT_PREPARED}${BUTTONS}Prepare`,
   ]);
 });
 
@@ -176,7 +184,7 @@ test("pick a resume: shows it is uploading, then lists it; it can't be sent twic
   await input(page).setInputFiles(file("resume.pdf"));
 
   release();
-  await expect(rows(page)).toHaveText([`resume.pdfReadResume · 2 KB${BUTTONS}`]);
+  await expect(rows(page)).toHaveText([`resume.pdfReadyResume · 2 KB${BUTTONS}`]);
   await expect(page.getByText("Adding resume.pdf")).toHaveCount(0);
   expect(sent).toHaveLength(1);
   expect(sent[0]).toMatchObject({ type: "resume", session: ID });
@@ -196,7 +204,7 @@ for (const mimeType of ["text/plain;charset=utf-8", "application/octet-stream"])
     const { sent } = await open(page);
     await choose(page, "Job description");
     await input(page).setInputFiles(file("JOB.TXT", "Made-up job", mimeType));
-    await expect(rows(page)).toHaveText([`JOB.TXTReadJob description · 2 KB${BUTTONS}`]);
+    await expect(rows(page)).toHaveText([`JOB.TXTReadyJob description · 2 KB${BUTTONS}`]);
     expect(sent[0].type).toBe("job_description");
     expect(sent[0].body).toContain("Content-Type: text/plain\r\n\r\nMade-up job");
   });
@@ -208,7 +216,7 @@ test("drop a file anywhere on the page", async ({ page, shot }) => {
   expect(await drag(page, "dragover", "h1", ["job.txt"])).toBe(true);
   await shot("dragging");
   expect(await drag(page, "drop", "h1", ["job.txt"])).toBe(true);
-  await expect(rows(page)).toHaveText([`job.txtReadJob description · 2 KB${BUTTONS}`]);
+  await expect(rows(page)).toHaveText([`job.txtReadyJob description · 2 KB${BUTTONS}`]);
   // A dropped File here has an empty type.
   expect(sent[0].body).toContain("Content-Type: text/plain\r\n");
 });
