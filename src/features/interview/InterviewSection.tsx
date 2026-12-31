@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { LoadError } from "@/components/ui/load-state";
 import { Spinner } from "@/components/ui/spinner";
 import { StreamingText } from "@/components/ui/streaming-text";
 import { NewSessionDialog } from "@/features/sessions/NewSessionDialog";
@@ -59,12 +60,7 @@ export function InterviewSection({ sessionId }: { sessionId: string }) {
       </div>
 
       {!state && loadError && !turn.isPending && (
-        <Problem
-          title="We couldn't load your interview"
-          description="The server is not responding properly. Check your connection and try again."
-          action="Try again"
-          onAction={() => void reload()}
-        />
+        <LoadError title="Could not load your interview." onRetry={() => void reload()} />
       )}
 
       {/* Hidden, not removed, during a turn: if it fails before the server saved the text, it is still here. */}

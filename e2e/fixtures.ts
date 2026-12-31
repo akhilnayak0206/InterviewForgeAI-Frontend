@@ -66,7 +66,11 @@ export const USER = {
   created_at: "2026-01-01T00:00:00Z",
   updated_at: "2026-01-01T00:00:00Z",
 };
-export const ME: MockRoutes = { "GET /auth/me": { json: USER } };
+export const ME: MockRoutes = {
+  "GET /auth/me": { json: USER },
+  // The Interview and Documents tabs ask for running jobs. None, unless a test says otherwise.
+  "GET /jobs/": { json: { items: [], total: 0, page: 1, page_size: 100 } },
+};
 
 /** Build a text/event-stream body from events, matching the backend's `data: {json}\n\n` format. */
 export function sseBody(events: Array<Record<string, unknown>>): MockResponse {

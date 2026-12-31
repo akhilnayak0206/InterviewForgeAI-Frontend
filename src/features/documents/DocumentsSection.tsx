@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Loading, LoadError } from "@/components/ui/load-state";
 import { Spinner } from "@/components/ui/spinner";
 import { moveFocusOut } from "@/lib/moveFocusOut";
 import { AddDocument } from "./AddDocument";
@@ -25,17 +26,9 @@ export function DocumentsSection({ sessionId }: { sessionId: string }) {
       {documents ? (
         <DocumentList sessionId={sessionId} documents={documents} />
       ) : error ? (
-        <div className="flex flex-col items-center gap-md py-lg text-center">
-          <div role="alert">
-            <p className="font-medium">Could not load your documents.</p>
-            <p className="text-sm text-muted">Check your connection and try again.</p>
-          </div>
-          <Button onClick={() => void refetch()}>Try again</Button>
-        </div>
+        <LoadError title="Could not load your documents." onRetry={() => void refetch()} />
       ) : (
-        <div className="flex justify-center py-lg text-muted">
-          <Spinner label="Loading documents" />
-        </div>
+        <Loading label="Loading documents" />
       )}
     </section>
   );

@@ -163,7 +163,7 @@ test("a failed first load shows a message, and Try again recovers", async ({ pag
   await mockSessions(page, () => sessions(2), () => (up ? undefined : down));
   await page.goto("/");
   const alert = page.getByRole("alert").filter({ hasText: "Could not load your sessions." });
-  await expect(alert).toContainText("Service unavailable");
+  await expect(alert).toContainText("Check your connection and try again.");
   await expect(page.getByText("No interview sessions yet")).toHaveCount(0);
   await shot("load-failed");
   up = true;
@@ -178,7 +178,7 @@ test("a failed Load more keeps the sessions, and Try again recovers", async ({ p
   await page.goto("/");
   await loadMore(page).click();
   const alert = page.getByRole("alert").filter({ hasText: "Could not load more sessions." });
-  await expect(alert).toContainText("Service unavailable");
+  await expect(alert).toContainText("Check your connection and try again.");
   await expect(rows(page)).toHaveCount(20);
   const retry = page.getByRole("button", { name: "Try again" });
   await expect(retry).toBeFocused();

@@ -136,7 +136,7 @@ test.describe("signed in", () => {
     let up = false;
     await stubSession(page, () => (up ? { json: SESSION } : { status: 503, json: { detail: "BACKEND TEXT" } }));
     await page.goto(PATH);
-    await expect(heading(page, "We couldn't load this session")).toBeVisible();
+    await expect(heading(page, "Could not load this session")).toBeVisible();
     await expect(page.getByText("BACKEND TEXT")).toHaveCount(0);
     await shot("load-failed");
     up = true;
@@ -147,7 +147,7 @@ test.describe("signed in", () => {
   test("the whole backend is unreachable: clear message and Try again", async ({ page, shot }) => {
     await page.route("**/api/v1/**", (route) => route.abort());
     await page.goto(PATH);
-    await expect(page.getByRole("alert").filter({ hasText: "Can't reach the server" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Could not load your account." })).toBeVisible();
     await shot("backend-down");
     await page.unroute("**/api/v1/**");
     await stubSession(page, { json: SESSION });

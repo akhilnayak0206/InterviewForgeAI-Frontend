@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { Loading } from "@/components/ui/load-state";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 /**
@@ -18,9 +19,5 @@ export function GuestOnly({ children }: { children: ReactNode }) {
 
   if (status === "signedOut") return children;
 
-  return (
-    <p role="status" className="text-center text-sm text-muted">
-      Loading…
-    </p>
-  );
+  return <Loading label="Loading…" />;
 }

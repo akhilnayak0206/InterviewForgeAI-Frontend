@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PageHeading } from "@/components/ui/page-heading";
 import { NewSessionDialog } from "./NewSessionDialog";
 import { SessionList } from "./SessionList";
 
@@ -15,9 +16,7 @@ export function Dashboard() {
   return (
     <section aria-labelledby="dashboard-heading" className="flex flex-col gap-lg">
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <h1 id="dashboard-heading" className="text-2xl font-semibold tracking-tight">
-          Dashboard
-        </h1>
+        <PageHeading id="dashboard-heading">Dashboard</PageHeading>
         {newSession}
       </div>
       <SessionList emptyAction={newSession} />

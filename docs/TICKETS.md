@@ -1,8 +1,10 @@
 # Ticket plan
 
+> History: Epic 0 as it was planned. All of it is done. Later stories are only in GitHub Issues.
+
 Source of truth for tickets is GitHub Issues; this file is the architect's ordered plan and is updated as epics are broken down.
 
-## Epic 0 — Foundation (#3) — all labelled `enabler`, issues #12–#18 created, none `ready` yet
+## Epic 0 — Foundation (#3) — all labelled `enabler`
 
 Order matters: T1 and T2 first; then T3, T4, T5 can run in parallel; T6 and T8 after T5; T7 last.
 
@@ -51,5 +53,3 @@ Order matters: T1 and T2 first; then T3, T4, T5 can run in parallel; T6 and T8 a
 - **AC:** text grows token by token without layout jump · partial markdown (open code fence, half a list) renders without errors · caret disappears when `isStreaming` is false · screenshot mid-stream and finished on `/kit`.
 - Blocked by: T5.
 
-## Next
-Epic 1 (Auth, #4): PM writes stories → architect adds technical notes. Then Epics 2, 3, … in order.

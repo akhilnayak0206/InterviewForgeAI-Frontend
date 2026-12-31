@@ -170,7 +170,7 @@ test("signed in with the backend down, /login offers retry and log out instead o
   await openLogin(page, TOKEN, { "GET /auth/me": { status: 503, json: { detail: "Service unavailable" } } });
   await page.evaluate((key) => localStorage.setItem(key, "test-token"), TOKEN_KEY);
   await page.goto("/login");
-  await expect(alert(page)).toHaveText("Service unavailable");
+  await expect(alert(page)).toContainText("Could not load your account.");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login$/);

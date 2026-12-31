@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Loading, LoadError } from "@/components/ui/load-state";
 import { Spinner } from "@/components/ui/spinner";
 import type { Session } from "@/lib/api/types";
 import { moveFocusOut } from "@/lib/moveFocusOut";
@@ -34,18 +35,9 @@ export function SessionList({ emptyAction }: { emptyAction: ReactNode }) {
 
   if (!sessions) {
     if (!error) {
-      return (
-        <div className="flex justify-center py-xl text-muted">
-          <Spinner label="Loading sessions" />
-        </div>
-      );
+      return <Loading label="Loading sessions" />;
     }
-    return (
-      <div className="flex flex-col items-center gap-md py-xl text-center">
-        <LoadError message="Could not load your sessions." error={error} />
-        <Button onClick={() => refetch()}>Try again</Button>
-      </div>
-    );
+    return <LoadError title="Could not load your sessions." onRetry={() => void refetch()} />;
   }
 
   if (sessions.length === 0) {
@@ -70,7 +62,11 @@ export function SessionList({ emptyAction }: { emptyAction: ReactNode }) {
       </ul>
       {hasNextPage && (
         <div className="flex flex-col items-center gap-md text-center">
-          {isFetchNextPageError && error && <LoadError message="Could not load more sessions." error={error} />}
+          {isFetchNextPageError && (
+            <p role="alert" className="text-sm">
+              Could not load more sessions. Check your connection and try again.
+            </p>
+          )}
           <Button
             ref={moreRef}
             variant="secondary"
@@ -143,14 +139,5 @@ function TrashIcon() {
     >
       <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
     </svg>
-  );
-}
-
-function LoadError({ message, error }: { message: string; error: Error }) {
-  return (
-    <div role="alert">
-      <p className="font-medium">{message}</p>
-      <p className="text-sm text-muted">{error.message}</p>
-    </div>
   );
 }
