@@ -2,6 +2,12 @@ import { ME, TOKEN_KEY, expect, mockApi, test, type MockResponse } from "./fixtu
 
 // T7 (#18): token store, route guard, 401 handling, logout.
 const token = (page: import("@playwright/test").Page) => page.evaluate((key) => localStorage.getItem(key), TOKEN_KEY);
+/** Stores a token once the app has started signed out. Any earlier and /login itself would use it. */
+async function storeToken(page: import("@playwright/test").Page, value: string) {
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+  await page.evaluate(([key, v]) => localStorage.setItem(key, v), [TOKEN_KEY, value]);
+}
 const unauthorized: MockResponse = { status: 401, json: { detail: "Could not validate credentials" } };
 
 test("a signed-out visit to / redirects to /login without calling the API", async ({ page }) => {
@@ -37,8 +43,7 @@ test("nothing from the page shows while the user is loading", async ({ page, sig
 
 test("a 401 clears the token and lands on /login?reason=expired", async ({ page }) => {
   await mockApi(page, { "GET /auth/me": unauthorized });
-  await page.goto("/login");
-  await page.evaluate((key) => localStorage.setItem(key, "stale"), TOKEN_KEY); // not via addInitScript: it would come back
+  await storeToken(page, "stale"); // not via addInitScript: it would come back
   await page.goto("/");
   await expect(page).toHaveURL(/\/login\?reason=expired$/);
   await expect(page.getByText("Your session expired")).toBeVisible();
@@ -47,8 +52,7 @@ test("a 401 clears the token and lands on /login?reason=expired", async ({ page 
 
 test("logout clears the token, and Back does not reveal the page", async ({ page }) => {
   await mockApi(page, ME);
-  await page.goto("/login");
-  await page.evaluate((key) => localStorage.setItem(key, "test-token"), TOKEN_KEY);
+  await storeToken(page, "test-token");
   await page.goto("/");
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login$/);
@@ -62,8 +66,7 @@ test("logout clears the token, and Back does not reveal the page", async ({ page
 
 test("logging out in one tab signs out the other", async ({ page, context }) => {
   await mockApi(page, ME);
-  await page.goto("/login");
-  await page.evaluate((key) => localStorage.setItem(key, "test-token"), TOKEN_KEY);
+  await storeToken(page, "test-token");
   const other = await context.newPage();
   await mockApi(other, ME);
   await Promise.all([page.goto("/"), other.goto("/")]);
