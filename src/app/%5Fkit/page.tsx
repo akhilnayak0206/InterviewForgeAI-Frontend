@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { ToastProvider } from "@/components/ui/toast";
+import { ConfirmDemo, ToastDemo } from "./feedback-demo";
 
 export const metadata = { title: "UI kit · InterviewForge" };
 
@@ -63,6 +65,16 @@ export default function KitPage() {
           <Input label="Password" type="password" defaultValue="short" error="Use at least 8 characters." />
           <Input label="Disabled field" defaultValue="Can't edit this" disabled />
         </div>
+      </Section>
+
+      <Section title="Toast">
+        <ToastProvider>
+          <ToastDemo />
+        </ToastProvider>
+      </Section>
+
+      <Section title="ConfirmDialog">
+        <ConfirmDemo />
       </Section>
 
       <Section title="Card">
