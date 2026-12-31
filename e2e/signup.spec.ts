@@ -27,6 +27,7 @@ async function openSignup(page: Page, answers: { signup?: Answer; login?: Answer
   const sent = { signup: [] as unknown[], login: [] as Record<string, string>[] };
   await mockApi(page, {
     ...ME,
+    "GET /sessions/": { json: { items: [], total: 0, page: 1, page_size: 20 } },
     ...answers.others,
     "POST /auth/signup": (route: Route) => {
       sent.signup.push(route.request().postDataJSON());
