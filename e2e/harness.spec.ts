@@ -1,4 +1,4 @@
-import { API_URL, expect, mockApi, sseBody, test } from "./fixtures";
+import { API_URL, ME, expect, mockApi, sseBody, test } from "./fixtures";
 
 test("mockApi stubs REST (with auth header + CORS) and SSE; shot saves a screenshot", async ({ page, shot }) => {
   await mockApi(page, {
@@ -28,6 +28,7 @@ test("mockApi stubs REST (with auth header + CORS) and SSE; shot saves a screens
 
 test("signedIn fixture sets the token before the page loads", async ({ page, signedIn }) => {
   void signedIn;
+  await mockApi(page, ME);
   await page.goto("/");
   expect(await page.evaluate(() => localStorage.getItem("interviewforge.token"))).toBe("test-token");
 });

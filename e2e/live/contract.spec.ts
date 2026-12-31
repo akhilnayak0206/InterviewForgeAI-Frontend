@@ -29,6 +29,6 @@ test("auth contract: signup, form-encoded login, me, sessions list", async ({ li
 test("browser is signed in and a real screenshot is saved", async ({ page, liveUser, shot }) => {
   void liveUser;
   await page.goto("/");
-  await expect(page.locator("body")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toContainText("E2E Tester");
   await shot("home-signed-in");
 });

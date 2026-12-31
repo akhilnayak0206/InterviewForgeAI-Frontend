@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Providers } from "./providers";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   description: "AI interview coach",
 };
 
-// Root layout: fonts + global tokens only. Nav lives in (app)/layout.tsx.
+// Root layout: fonts, global tokens and providers. Nav lives in (app)/layout.tsx.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
