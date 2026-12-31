@@ -4,7 +4,7 @@ import { ME, TOKEN_KEY, USER, expect, mockApi, test, type MockResponse } from ".
 // E2-2 (#41): one page per session.
 const ID = "11111111-1111-4111-8111-111111111111";
 const PATH = `/sessions/${ID}`;
-const DOCUMENTS_PATH = `${PATH}/documents`; // the first tab
+const INTERVIEW_PATH = `${PATH}/interview`; // the first tab
 const ENDPOINT = `GET /sessions/${ID}`;
 const SESSION = {
   id: ID,
@@ -32,6 +32,7 @@ async function stubSession(page: Page, reply: MockResponse | (() => MockResponse
       calls.documents++;
       return { json: { items: [], total: 0, page: 1, page_size: 100 } };
     },
+    [`${ENDPOINT}/interview`]: { json: { status: "not_started", is_complete: false } },
     [ENDPOINT]: () => {
       calls.count++;
       return typeof reply === "function" ? reply() : reply;
@@ -63,20 +64,20 @@ test.describe("signed in", () => {
     await page.goto(PATH);
     await expect(heading(page, SESSION.title)).toBeVisible();
     await page.reload();
-    await expect(page).toHaveURL(DOCUMENTS_PATH);
+    await expect(page).toHaveURL(INTERVIEW_PATH);
     await expect(heading(page, SESSION.title)).toBeVisible();
     await expect(page).toHaveTitle("Backend engineer at Acme · InterviewForge");
   });
 
-  test("opens on the Documents tab, and Back returns to the dashboard", async ({ page }) => {
+  test("opens on the Interview tab, and Back returns to the dashboard", async ({ page }) => {
     await stubSession(page, { json: SESSION });
     await page.goto("/");
     await page.getByRole("link", { name: new RegExp(SESSION.title) }).click();
-    await expect(page).toHaveURL(DOCUMENTS_PATH);
+    await expect(page).toHaveURL(INTERVIEW_PATH);
     const tabs = page.getByRole("navigation", { name: "Session" }).getByRole("link");
     await expect(tabs).toContainText(["Documents"]);
     await expect(tabs.first()).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("heading", { level: 2, name: "Documents" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Interview" })).toBeVisible();
     await expect(page).toHaveTitle("Backend engineer at Acme · InterviewForge");
     await page.goBack();
     await expect(heading(page, "Dashboard")).toBeVisible();

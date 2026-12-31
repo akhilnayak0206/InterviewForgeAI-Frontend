@@ -60,12 +60,13 @@ e2e/
 - **Session tabs:** each tab is a route, `/sessions/[id]/<segment>`. To add one: a line in `features/sessions/sections.ts` and a `page.tsx` in its folder. `/sessions/[id]` redirects to the first. A tab only mounts (and requests) once the session has loaded, so it never handles "no access" or "not found". It starts at `<h2>` and sets no `metadata` title: the layout owns both the `<h1>` and the title.
 - **Results of an action:** `useToast()` works on every page (`ToastProvider` is in `app/providers.tsx`). Ask first with `useConfirm()`, with `danger: true` for anything that cannot be undone.
 - **Streams:** abort on unmount (`AbortController`); never lose a typed answer on failure.
+- **Interview:** `features/interview/useInterview` owns it. The screen shows the server's state (`GET …/interview`, or the `done` event of a turn), kept in one query. A turn is `turn.run(request)`: it asks for the state first, sends only what fits it (`requestFor`), and after any failure asks again. Nothing is ever sent without a click. To add a step, extend `requestFor`, `NEXT_STEP` and the views in `InterviewSection`.
 - **Tests:** each story ships a Playwright spec per acceptance criterion with stubbed API, screenshots via `page.screenshot` into `test-results/`.
 - **Env:** `NEXT_PUBLIC_API_URL` only, read through `lib/config.ts`. Never commit `.env*`.
 - No new dependency without saying why in the PR.
 
 ## Backend facts that shape the frontend (see docs/API.md)
-No refresh token (6 h expiry); no interview-state endpoint (reload mid-interview loses the screen); chat and interview share one transcript; rate-limit helpers aren't attached; CORS default only allows `http://localhost:3000`.
+No refresh token (6 h expiry); an interrupted interview looks the same as one that is running (see "Interview"); chat and interview share one transcript; rate-limit helpers aren't attached; CORS default only allows `http://localhost:3000`.
 
 ## Known limits / revisit later
 - localStorage token (D1) is XSS-exposed; revisit with a BFF ticket before any real deployment.

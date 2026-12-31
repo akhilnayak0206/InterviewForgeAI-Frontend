@@ -5,7 +5,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDemo, ToastDemo } from "./feedback-demo";
 
@@ -70,6 +70,11 @@ export default function KitPage() {
           <Input label="Email" type="email" defaultValue="ada@example.com" />
           <Input label="Password" type="password" defaultValue="short" hint="At least 8 characters" error="This password is too short." />
           <Input label="Disabled field" defaultValue="Can't edit this" disabled />
+          <Textarea label="Notes" rows={3} hint="Several lines of text" />
+          <Select label="Choice">
+            <option>First</option>
+            <option>Second</option>
+          </Select>
         </div>
       </Section>
 

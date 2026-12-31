@@ -4,7 +4,7 @@ import { getUser, me, signup } from "./auth";
 import { deleteSession, getSession, listSessions } from "./sessions";
 import { createMessage, listMessages } from "./messages";
 import { chatStreamTarget } from "./chat";
-import { interviewStreamTarget } from "./interview";
+import { getInterview, interviewStreamTarget } from "./interview";
 import { deleteDocument, embedDocument, getDocument, listDocuments, uploadDocument } from "./documents";
 import { getJob, listJobs } from "./jobs";
 import { getHealth, getRoot } from "./health";
@@ -68,6 +68,12 @@ describe("endpoint paths match docs/API.md", () => {
       `DELETE ${API_BASE}/documents/${DID}`,
       `POST ${API_BASE}/documents/${DID}/embed`,
     ]);
+  });
+
+  it("interview state has no trailing slash", async () => {
+    const { client, calls } = setup({});
+    await getInterview(client, SID);
+    expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([`GET ${API_BASE}/sessions/${SID}/interview`]);
   });
 
   it("jobs: list keeps the slash", async () => {

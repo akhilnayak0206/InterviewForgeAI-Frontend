@@ -77,10 +77,10 @@ for (const [name, index] of [["heading", 0], ["empty state", 1]] as const) {
     await title(page).fill("  Backend engineer  ");
     const refetched: string[] = [];
     page.on("request", (request) => {
-      if (request.url().startsWith(`${API_URL}/sessions/s1`)) refetched.push(request.method());
+      if (request.url() === `${API_URL}/sessions/s1`) refetched.push(request.method());
     });
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/sessions\/s1(\/documents)?$/);
+    await expect(page).toHaveURL(/\/sessions\/s1\/interview$/);
     await expect(heading(page, "Backend engineer")).toBeVisible();
     expect(sent).toEqual(["Backend engineer"]);
     expect(refetched).toEqual([]);
@@ -225,7 +225,7 @@ test("leaving with the browser's back button while the dialog is open closes it"
   await openers(page).click();
   await expect(dialog(page)).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/\/sessions\/s1(\/documents)?$/);
+  await expect(page).toHaveURL(/\/sessions\/s1(\/interview)?$/);
   await page.goForward();
   await expect(rows(page)).toHaveCount(1);
   await expect(dialog(page)).toHaveCount(0);
