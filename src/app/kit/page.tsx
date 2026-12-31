@@ -7,7 +7,6 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { ToastProvider } from "@/components/ui/toast";
 import { ConfirmDemo, ToastDemo } from "./feedback-demo";
 
 export const metadata = { title: "UI kit · InterviewForge" };
@@ -35,6 +34,7 @@ export default function KitPage() {
         <div className="flex flex-wrap items-center gap-md">
           <Button>Primary</Button>
           <Button variant="secondary">Secondary</Button>
+          <Button variant="danger">Danger</Button>
           <Button variant="ghost">Ghost</Button>
           <ButtonLink href="/">Link</ButtonLink>
         </div>
@@ -42,6 +42,9 @@ export default function KitPage() {
           <Button loading>Saving primary</Button>
           <Button variant="secondary" loading>
             Saving secondary
+          </Button>
+          <Button variant="danger" loading>
+            Saving danger
           </Button>
           <Button variant="ghost" loading>
             Saving ghost
@@ -51,6 +54,9 @@ export default function KitPage() {
           <Button disabled>Disabled primary</Button>
           <Button variant="secondary" disabled>
             Disabled secondary
+          </Button>
+          <Button variant="danger" disabled>
+            Disabled danger
           </Button>
           <Button variant="ghost" disabled>
             Disabled ghost
@@ -62,15 +68,13 @@ export default function KitPage() {
         <div className="grid gap-md sm:grid-cols-2">
           <Input label="Full name" placeholder="Ada Lovelace" />
           <Input label="Email" type="email" defaultValue="ada@example.com" />
-          <Input label="Password" type="password" defaultValue="short" error="Use at least 8 characters." />
+          <Input label="Password" type="password" defaultValue="short" hint="At least 8 characters" error="This password is too short." />
           <Input label="Disabled field" defaultValue="Can't edit this" disabled />
         </div>
       </Section>
 
       <Section title="Toast">
-        <ToastProvider>
-          <ToastDemo />
-        </ToastProvider>
+        <ToastDemo />
       </Section>
 
       <Section title="ConfirmDialog">

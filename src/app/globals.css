@@ -14,6 +14,7 @@
   /* Outline of inputs and secondary buttons: 3:1 against the surface, unlike --border. */
   --field: #85858f;
   --danger: #b91c1c;
+  --danger-foreground: #ffffff;
   /* Resolved here, so it stays the text grey inside .streaming-text, which changes --muted. */
   --muted-foreground: var(--muted);
 }
@@ -29,6 +30,7 @@
     --brand-foreground: #0b0b0f;
     --field: #6f6f7c;
     --danger: #f87171;
+    --danger-foreground: #0b0b0f;
   }
 }
 
@@ -42,6 +44,7 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-field: var(--field);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   /* Names streamdown's classes expect, mapped to our tokens. */
   --color-muted-foreground: var(--muted-foreground);
   --color-sidebar: var(--surface);
