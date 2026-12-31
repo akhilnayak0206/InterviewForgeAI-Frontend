@@ -6,9 +6,13 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "@/lib/api";
 import { SessionMeta, sessionTitle } from "./session";
+import { SessionTabs } from "./SessionTabs";
 import { useSession } from "./useSession";
 
-export function SessionView({ id }: { id: string }) {
+const LAYOUT_TITLE = "Session · InterviewForge"; // same as in sessions/[id]/layout.tsx
+
+/** Header and tabs of one session. `children` (the open tab) only render once the session has loaded. */
+export function SessionView({ id, children }: { id: string; children: ReactNode }) {
   const { data: session, error, refetch } = useSession(id);
   const status = error instanceof ApiError ? error.status : undefined;
   const noAccess = status === 403;
@@ -17,6 +21,12 @@ export function SessionView({ id }: { id: string }) {
   const name = noAccess ? "No access" : notFound ? "Session not found" : session ? sessionTitle(session) : "Session";
   useEffect(() => {
     document.title = `${name} · InterviewForge`;
+    // Opening a tab makes Next.js put the layout's title back, sometimes late.
+    const observer = new MutationObserver(() => {
+      if (document.title === LAYOUT_TITLE) document.title = `${name} · InterviewForge`;
+    });
+    observer.observe(document.head, { childList: true });
+    return () => observer.disconnect();
   }, [name]);
 
   if (noAccess) {
@@ -44,6 +54,8 @@ export function SessionView({ id }: { id: string }) {
           <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{sessionTitle(session)}</h1>
           <SessionMeta session={session} />
         </header>
+        <SessionTabs id={id} />
+        {children}
       </article>
     );
   }
