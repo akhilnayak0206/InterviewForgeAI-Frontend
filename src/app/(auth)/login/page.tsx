@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ExpiredNotice } from "@/features/auth/ExpiredNotice";
 import { LoginForm } from "@/features/auth/LoginForm";
+import { LoginNotice } from "@/features/auth/LoginNotice";
 
 export const metadata = {
   title: "Log in · InterviewForge",
@@ -15,7 +15,7 @@ export default function LoginPage() {
     <section className="flex flex-col gap-md">
       <h1 className="text-xl font-semibold">Log in</h1>
       <Suspense>
-        <ExpiredNotice />
+        <LoginNotice />
       </Suspense>
       <LoginForm />
       <p className="text-center text-sm text-muted">
