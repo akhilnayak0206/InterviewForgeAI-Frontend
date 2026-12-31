@@ -8,6 +8,8 @@ type ConfirmOptions = {
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  /** Red confirm button, for something that cannot be undone. */
+  danger?: boolean;
 };
 
 /**
@@ -51,6 +53,7 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
+  danger = false,
   onResult,
 }: ConfirmOptions & { onResult: (confirmed: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -82,7 +85,7 @@ export function ConfirmDialog({
           <Button type="submit" value="cancel" variant="secondary">
             {cancelLabel}
           </Button>
-          <Button type="submit" value="confirm">
+          <Button type="submit" value="confirm" variant={danger ? "danger" : "primary"}>
             {confirmLabel}
           </Button>
         </div>

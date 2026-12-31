@@ -26,6 +26,7 @@ export function ConfirmDemo() {
       title: "Delete this session?",
       description: "Its documents and interview history are removed. This cannot be undone.",
       confirmLabel: "Delete session",
+      danger: true,
     });
     setAnswers((current) => [...current, answer]);
   }

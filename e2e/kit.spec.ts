@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("every component and variant renders on /kit", async ({ page, shot }) => {
-  for (const name of ["Primary", "Secondary", "Ghost", "Saving primary", "Saving secondary", "Saving ghost", "Disabled primary"]) {
+  for (const name of ["Primary", "Secondary", "Danger", "Ghost", "Saving primary", "Saving secondary", "Saving danger", "Saving ghost", "Disabled primary"]) {
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   }
   for (const name of ["Button", "Input", "Card", "Spinner", "EmptyState", "Avatar"]) {
@@ -42,7 +42,7 @@ test("a loading button is busy, disabled and as wide as its label", async ({ pag
 
 test("keyboard focus is visible on buttons, links and inputs", async ({ page, shot }) => {
   const outline = () => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
-  const wanted = ["Primary", "Secondary", "Ghost", "Link"];
+  const wanted = ["Primary", "Secondary", "Danger", "Ghost", "Link"];
   for (const name of wanted) {
     await page.keyboard.press("Tab");
     await expect(page.locator(":focus")).toHaveText(name);
