@@ -1,4 +1,4 @@
-import { SessionList } from "@/features/sessions/SessionList";
+import { Dashboard } from "@/features/sessions/Dashboard";
 
 export const metadata = {
   title: "Dashboard · InterviewForge",
@@ -8,12 +8,5 @@ export const metadata = {
 export const instant = false;
 
 export default function DashboardPage() {
-  return (
-    <section aria-labelledby="dashboard-heading" className="flex flex-col gap-lg">
-      <h1 id="dashboard-heading" className="text-2xl font-semibold tracking-tight">
-        Dashboard
-      </h1>
-      <SessionList />
-    </section>
-  );
+  return <Dashboard />;
 }

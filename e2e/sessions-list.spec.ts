@@ -74,7 +74,7 @@ test("a session opens with the keyboard and shows a focus ring", async ({ page, 
   await mockSessions(page, () => sessions(2));
   await page.goto("/");
   await expect(rows(page)).toHaveCount(2);
-  await page.getByRole("button", { name: "Log out" }).focus();
+  await page.getByRole("button", { name: "New session" }).focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   const link = rows(page).nth(1).getByRole("link");

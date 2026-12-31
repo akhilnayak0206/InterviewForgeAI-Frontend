@@ -15,7 +15,7 @@ Next.js (App Router) + TypeScript + Tailwind + TanStack Query. Folder: `frontend
 | Route | Purpose | APIs |
 |---|---|---|
 | `/signup`, `/login` | auth | signup, login, me |
-| `/` (dashboard) | session list, new session, delete | sessions CRUD |
+| `/` (dashboard) | session list, new session (built, #42: dialog asks for a title, 1–256 characters after trimming, then opens the session), delete | sessions CRUD |
 | `/sessions/[id]` | session hub. Built (#41): title, status, date, "no access" and "not found". Tabs Interview · Chat · Documents · History come with their epics | all |
 | Interview tab | resume paste/select doc → question card → answer box → feedback+score → final report | `/interview` SSE |
 | Chat tab | streaming chat bubbles | `/chat/stream` |
