@@ -60,7 +60,7 @@ Chat SSE events (each `data: {json}\n\n`):
 - `{"type":"token","content":"..."}` — repeated
 - `{"type":"done","message_id":"<uuid>"}` — final; AI message already saved
 - `{"type":"error","detail":"..."}` — failure mid-stream (HTTP status is still 200!)
-The user message is saved before the model is called; the assistant message is saved even on client disconnect (partial).
+The user message is saved before the model is called; the assistant message is saved even on client disconnect or an AI failure (as far as it got; nothing if no word had arrived). Sending the same text again stores it again. `error` texts are technical: don't show them.
 
 ## Structured interview workflow (LangGraph) — the main product flow
 `POST /sessions/{sid}/interview` — **one endpoint for the whole lifecycle**, returns SSE.

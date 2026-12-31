@@ -2,12 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import type { Message } from "@/lib/api/types";
-import { MessageItem } from "./MessageItem";
+import { MessageItem, type ShownMessage } from "./MessageItem";
 
 type Props = {
   /** Oldest first. */
-  messages: Message[];
+  messages: ShownMessage[];
   hasEarlier: boolean;
   isLoadingEarlier: boolean;
   loadEarlierFailed: boolean;
@@ -84,7 +83,7 @@ export function MessageList({ messages, hasEarlier, isLoadingEarlier, loadEarlie
       )}
       <ol ref={listRef} aria-label="Messages" className="flex flex-col gap-md">
         {messages.map((message) => (
-          <MessageItem key={message.id} message={message} />
+          <MessageItem key={message.key ?? message.id} message={message} />
         ))}
       </ol>
     </div>
