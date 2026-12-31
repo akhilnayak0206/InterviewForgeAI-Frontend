@@ -66,10 +66,14 @@ The user message is saved before the model is called; the assistant message is s
 `POST /sessions/{sid}/interview` — **one endpoint for the whole lifecycle**, returns SSE.
 
 Body `{resume_text?(≥50 chars), answer?(≥1), max_questions?: 5 (1–20)}`
-- **Turn 1** (no checkpoint yet): send `resume_text` (+ `max_questions`). Graph: load_session → retrieve_context → analyze_resume → extract_skills → determine_difficulty → generate_question → persist_question → wait_for_answer (pauses).
-- **Turn 2..N**: send `answer`. Graph: evaluate_answer → generate_feedback → (generate_question → persist_question → wait_for_answer) or (generate_report → persist_results → END).
-- Server decides the turn by checkpoint state (thread_id = session id). Sending `resume_text` after start is ignored; sending no `answer` on a later turn → SSE error.
-- Already finished session → SSE error `This interview is already completed. Start a new session.` (create a new session).
+- **Turn 1** (`not_started`): send `resume_text` (+ `max_questions`). Graph: load_session → retrieve_context → analyze_resume → extract_skills → determine_difficulty → generate_question → persist_question → wait_for_answer (pauses).
+- **Turn 2..N** (`waiting_for_answer`): send `answer`. Graph: load_session → retrieve_context → evaluate_answer → generate_feedback → (generate_question → persist_question → wait_for_answer) or (generate_report → persist_results → END).
+- **After a failed or cut-off turn** (`interrupted`): send anything, `{}` is enough. It continues from the step that did not finish, with the resume or answer the server saved. The text sent is ignored.
+- The server decides by its own saved state, not by the body. Sending no `answer` while it waits for one → SSE error.
+- Already finished → SSE error `This interview is already completed. Start a new session.`
+- Each stage runs once per turn, and question numbers start at 1.
+- `resume_text` over 50,000 characters always fails (it is saved as a message), so the app checks that first.
+- Closing the connection stops the turn on the server (seen live in #50); it stays `interrupted` until the next POST.
 
 SSE events:
 - `{"type":"stage","stage":"<node name>","data":{...node output...}}` — progress; use for a stepper/loader. `data` keys by node: `resume_analysis`, `skills[]`, `difficulty`, `current_question`, `questions_asked[]`, `question_number`, `current_evaluation`, `current_score`, `scores[]`, `current_feedback`, `final_report`, `is_complete`, `resume_context`, `jd_context`. Internal keys are stripped. Treat unknown keys/stages as optional.
@@ -78,11 +82,22 @@ SSE events:
   - if continuing: `current_question`, `question_number`, `max_questions`
   - if an answer was just graded: `previous_feedback`, `previous_score` (0–100)
   - if complete: `final_report` (text), `average_score` (int)
-- `{"type":"error","detail":"..."}`
+- `{"type":"error","detail":"..."}` — HTTP status is still 200, and the text is technical (`Workflow failed: ...`): don't show it. A connection can also end without `done` or `error`.
+- `__interrupt__` is sent as a stage when the interview pauses for an answer. Ignore it.
 
 **Frontend must use `fetch` + `ReadableStream` (not `EventSource`)** — these are POST requests needing an Authorization header. Split on `\n\n`, strip `data: `, `JSON.parse`. Handle events that arrive split across chunks.
 
-Resume the UI after reload: there's no "get interview state" endpoint. Reconstruct from `GET /sessions/{sid}/messages/` (resume = first user message; answers = later user messages). The current question is persisted by `persist_question` — verify how (assistant message?) before relying on it.
+### Current state
+`GET /sessions/{sid}/interview` (no trailing slash) → `{status, is_complete, ...}`. Use it on page load and after any lost connection, before deciding what to send.
+
+| `status` | Meaning | Other fields |
+|---|---|---|
+| `not_started` | nothing saved yet | — |
+| `waiting_for_answer` | paused at a question | `current_question`, `question_number`, `max_questions` |
+| `interrupted` | the last turn failed or was cut off, **or is running right now** (the two look the same) | — |
+| `completed` | finished | `final_report`, `average_score` |
+
+`previous_feedback` and `previous_score` are there as soon as an answer was graded. Errors as for `GET /sessions/{id}` (403, 404, 422).
 
 ### RAG hookup
 The workflow retrieves from the user's **indexed** documents linked to the session: upload with `?session_id=<sid>` and run `/embed` *before* turn 1. Without indexed docs it falls back to just `resume_text` (graceful).

@@ -42,8 +42,7 @@ test("add documents: empty, resume, job description, scanned, damaged, password,
   const input = page.getByLabel("Choose a file");
   const choose = (type: "Resume" | "Job description") => page.getByRole("radio", { name: type }).check();
 
-  await page.goto(`/sessions/${session.id}`);
-  await expect(page).toHaveURL(`/sessions/${session.id}/documents`);
+  await page.goto(`/sessions/${session.id}/documents`);
   await expect(page.getByText("No documents yet")).toBeVisible();
   await shot("1-empty");
 

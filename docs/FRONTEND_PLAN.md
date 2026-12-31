@@ -16,8 +16,8 @@ Next.js (App Router) + TypeScript + Tailwind + TanStack Query. Folder: `frontend
 |---|---|---|
 | `/signup`, `/login` | auth | signup, login, me |
 | `/` (dashboard) | session list, new session, delete | sessions CRUD |
-| `/sessions/[id]` | session hub. Built (#41): title, status, date, "no access" and "not found". A layout with tabs as routes (#46, see "Session tabs" in `ARCHITECTURE.md`); opens on Documents. Interview · Chat · History come with their epics | all |
-| Interview tab | resume paste/select doc → question card → answer box → feedback+score → final report | `/interview` SSE |
+| `/sessions/[id]` | session hub. Built (#41): title, status, date, "no access" and "not found". A layout with tabs as routes (#46, see "Session tabs" in `ARCHITECTURE.md`); opens on Interview. Chat · History come with their epics | all |
+| `/sessions/[id]/interview` | Built (#50): resume text (pasted or from a document) and number of questions → progress → question; continue after a failure or reload; report when finished. To come (#51): answer box → feedback+score | `/interview` GET + SSE, documents |
 | Chat tab | streaming chat bubbles | `/chat/stream` |
 | `/sessions/[id]/documents` | Built (#46): add a resume or JD (pick or drop), list with status and plain failure reasons. To come: view/delete (#47), Embed + job progress (#48) | documents, jobs |
 | History tab | transcript | messages |
@@ -29,10 +29,9 @@ Next.js (App Router) + TypeScript + Tailwind + TanStack Query. Folder: `frontend
 Playwright against local stack: signup→login→create session→upload sample PDF→embed→interview (answer 1–2 questions with `max_questions=2`)→report→delete session. LLM-dependent steps need real keys; otherwise stub with `page.route`. Sample PDFs exist in `interviewforgeai_backend/uploads/` (user data — copy, don't modify).
 
 ## Backend gaps / questions (found while reading the code)
-- No endpoint to fetch interview state/current question after reload (reconstruct from messages; verify `persist_question`).
+- **A running interview turn can't be told from a stopped one** (#50): `GET /sessions/{id}/interview` says `interrupted` for both, and nothing stops two turns from running at once. Pressing Continue while another window is still working would run the same steps twice. The UI never sends by itself and keeps looking for the result. A `running` status, or refusing a second turn, would close it.
 - Rate-limit dependencies exist but aren't wired to routes.
 - No refresh token, no session rename/update.
-- **Interview runs every stage twice** (seen live in T4). `app/workflows/interview_graph.py` routes to `analyze_resume` / `evaluate_answer` from both `load_session` and `retrieve_context`; the `load_session` conditional edge looks like a leftover. Effect: duplicate `stage` events, double LLM calls, and the first question arrives as `question_number: 2`. Fix before Epic 4.
 - The interview stream also emits a `__interrupt__` stage when it pauses for an answer. Ignore it in the UI.
 - Interview SSE errors arrive as HTTP 200 + `error` event; chat too.
 - Duplicate upload → 409 (UI should say "already uploaded").

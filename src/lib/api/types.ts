@@ -72,8 +72,8 @@ export type InterviewRequest = { resume_text?: string; answer?: string; max_ques
 /** `data` keys depend on the node. Treat unknown stages and keys as optional (docs/API.md). */
 export type InterviewStageEvent = { type: "stage"; stage: string; data: Record<string, unknown> };
 
-export type InterviewDoneEvent = {
-  type: "done";
+/** Where an interview stands. Which fields are set depends on the state (docs/API.md). */
+export type InterviewResult = {
   is_complete: boolean;
   current_question?: string;
   question_number?: number;
@@ -83,6 +83,13 @@ export type InterviewDoneEvent = {
   final_report?: string;
   average_score?: number;
 };
+
+export type InterviewDoneEvent = { type: "done" } & InterviewResult;
+
+export type InterviewStatus = "not_started" | "waiting_for_answer" | "interrupted" | "completed";
+
+/** `GET /sessions/{id}/interview` */
+export type InterviewState = { status: InterviewStatus } & InterviewResult;
 
 export type InterviewStreamEvent =
   | InterviewStageEvent
