@@ -20,7 +20,7 @@ Next.js (App Router) + TypeScript + Tailwind + TanStack Query. Folder: `frontend
 | Interview tab | resume paste/select doc → question card → answer box → feedback+score → final report | `/interview` SSE |
 | Chat tab | streaming chat bubbles | `/chat/stream` |
 | `/sessions/[id]/documents` | Built (#46): add a resume or JD (pick or drop), list with status and plain failure reasons. To come: view/delete (#47), Embed + job progress (#48) | documents, jobs |
-| `/sessions/[id]/history` | Built (#49): the transcript, oldest at the top, latest 50 first, "Load earlier". `features/messages/` (`useMessages`, `MessageList`, `MessageItem`) is meant for the Chat tab too | messages |
+| History tab | transcript | messages |
 
 ## Build order
 1. Scaffold + env + api/sse libs  2. Auth + guard  3. Sessions list/create/delete  4. Documents + embed/job polling  5. Interview flow  6. Chat  7. History, empty/error/loading states  8. Playwright e2e for journeys in `docs/API.md`.
