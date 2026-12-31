@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { StreamingDemo } from "./streaming-demo";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,7 +24,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-// /_kit (the folder is %5Fkit because Next.js ignores folders that start with "_"). Dev only, not linked anywhere.
+// /kit: dev only, not linked anywhere.
 export default function KitPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
@@ -100,6 +101,10 @@ export default function KitPage() {
 
       <Section title="Avatar">
         <Avatar initial="A" />
+      </Section>
+
+      <Section title="StreamingText">
+        <StreamingDemo />
       </Section>
     </main>
   );

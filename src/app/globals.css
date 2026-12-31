@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* streamdown (StreamingText) ships Tailwind class names, not CSS: scan it or it renders unstyled. */
+@source "../../node_modules/streamdown/dist/*.js";
 
 /* Design tokens. Colour is swapped per theme; spacing and radius are fixed. */
 :root {
@@ -12,6 +14,8 @@
   /* Outline of inputs and secondary buttons: 3:1 against the surface, unlike --border. */
   --field: #85858f;
   --danger: #b91c1c;
+  /* Resolved here, so it stays the text grey inside .streaming-text, which changes --muted. */
+  --muted-foreground: var(--muted);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,6 +42,10 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-field: var(--field);
   --color-danger: var(--danger);
+  /* Names streamdown's classes expect, mapped to our tokens. */
+  --color-muted-foreground: var(--muted-foreground);
+  --color-sidebar: var(--surface);
+  --color-primary: var(--brand);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -64,4 +72,37 @@ body {
 :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
+}
+
+/* Our --muted is a text grey; streamdown uses it as a background (inline code, table header). */
+.streaming-text {
+  --muted: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+/*
+ * streamdown puts its caret after the last block. For lists, quotes, code and tables that is a new line which
+ * vanishes again later (a jump), so there the caret goes to the last line of text instead, or is left out.
+ * --streamdown-caret only exists while streaming.
+ */
+.streaming-text > :is(ul, ol, blockquote, div):last-child::after {
+  content: none;
+}
+.streaming-text > :is(ul, ol):last-child li:last-child:not(:has(li)):not(li:not(:last-child) li)::after,
+.streaming-text > blockquote:last-child > p:last-child::after {
+  content: var(--streamdown-caret);
+}
+/* Zero wide, so the caret never wraps to a new line on its own. */
+.streaming-text :is(h1, h2, h3, h4, h5, h6, p, li)::after {
+  display: inline-block;
+  width: 0;
+  white-space: pre;
+  color: var(--muted-foreground);
+}
+/* A code block sits in an extra div, which defeats streamdown's own "no margin on the last block". */
+.streaming-text > div:last-child > :last-child {
+  margin-bottom: 0;
+}
+/* streamdown reserves a guessed 200px for off-screen code blocks, so they changed height when scrolled into view. */
+.streaming-text [data-streamdown="code-block"] {
+  content-visibility: visible !important;
 }
