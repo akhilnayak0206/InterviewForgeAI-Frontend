@@ -3,7 +3,7 @@ export function Avatar({ initial }: { initial: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-7 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground"
+      className="flex shrink-0 size-7 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground"
     >
       {initial}
     </span>

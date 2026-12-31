@@ -6,11 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormError } from "./FormError";
 import { logIn } from "./logIn";
+import { useNewAccount } from "./NewAccount";
 import { useFieldErrors } from "./useFieldErrors";
 
 const LOGIN_KEY = ["auth", "login"];
 
 export function LoginForm() {
+  const { email } = useNewAccount();
+  // Next keeps a page you left alive. The key starts it afresh when there is an email to fill in.
+  return <Form key={email} defaultEmail={email} />;
+}
+
+function Form({ defaultEmail }: { defaultEmail: string }) {
   const queryClient = useQueryClient();
   const login = useMutation({ mutationKey: LOGIN_KEY, mutationFn: logIn });
   const { errors, show, clear } = useFieldErrors<"email" | "password">();
@@ -44,6 +51,7 @@ export function LoginForm() {
         type="email"
         autoComplete="username"
         required
+        defaultValue={defaultEmail}
         error={errors.email}
         onChange={() => clear("email")}
       />
