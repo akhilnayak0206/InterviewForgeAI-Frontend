@@ -4,6 +4,7 @@ import type { Document, DocumentStatus, DocumentType } from "@/lib/api/types";
 export const documentKeys = {
   all: ["documents"] as const,
   list: (sessionId: string) => [...documentKeys.all, "list", sessionId] as const,
+  detail: (id: string) => [...documentKeys.all, "detail", id] as const,
   /** Mutation key. */
   upload: (sessionId: string) => [...documentKeys.all, "upload", sessionId] as const,
 };

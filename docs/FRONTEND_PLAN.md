@@ -19,7 +19,7 @@ Next.js (App Router) + TypeScript + Tailwind + TanStack Query. Folder: `frontend
 | `/sessions/[id]` | session hub. Built (#41): title, status, date, "no access" and "not found". A layout with tabs as routes (#46, see "Session tabs" in `ARCHITECTURE.md`); opens on Documents. Interview · Chat · History come with their epics | all |
 | Interview tab | resume paste/select doc → question card → answer box → feedback+score → final report | `/interview` SSE |
 | Chat tab | streaming chat bubbles | `/chat/stream` |
-| `/sessions/[id]/documents` | Built (#46): add a resume or JD (pick or drop), list with status and plain failure reasons. To come: view/delete (#47), Embed + job progress (#48) | documents, jobs |
+| `/sessions/[id]/documents` | Built (#46): add a resume or JD (pick or drop), list with status and plain failure reasons. Read the text of a document in a dialog, and delete it (#47). To come: Embed + job progress (#48) | documents, jobs |
 | History tab | transcript | messages |
 
 ## Build order
@@ -41,5 +41,5 @@ Playwright against local stack: signup→login→create session→upload sample 
 - A failed document's `error_message` can contain a server path (damaged PDF). The UI only shows messages it knows. The 409 for a duplicate doesn't say which document matched, so the UI finds it by size.
 - `.env.example` lists origins 3000 and 5173; actual default is 3000 only.
 - Frontend (T3): `.env.example` does not exist in the repo, and `.gitignore`'s `.env*` would hide it anyway. Local setup has to say to set `NEXT_PUBLIC_API_URL` in `.env.local`.
-- Frontend (T3): shapes that `docs/API.md` leaves open are typed as assumptions: `interview` `done.current_question` / `previous_feedback` as `string`, `DocumentDetail.extracted_text` as `string | null`, `Job.payload` / `result` as objects. Confirm against the backend.
+- Frontend (T3): shapes that `docs/API.md` leaves open are typed as assumptions: `interview` `done.current_question` / `previous_feedback` as `string`, `Job.payload` / `result` as objects. Confirm against the backend.
 - Frontend (T3): `/health` and `/` are documented as non-prefixed routes. Confirm they stay at the origin.
