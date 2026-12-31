@@ -5,13 +5,14 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
-import type { Document } from "@/lib/api/types";
 import { moveFocusOut } from "@/lib/moveFocusOut";
 import { AddDocument } from "./AddDocument";
 import { documentName, formatSize, readingProblem, STATUS_LABELS, TYPE_LABELS } from "./document";
 import { DocumentTextDialog } from "./DocumentTextDialog";
+import { PREPARATION_TEXT, type SessionDocument } from "./preparation";
 import { useDeleteDocument } from "./useDeleteDocument";
 import { useDocuments } from "./useDocuments";
+import { usePreparation, usePrepareDocument } from "./usePrepareDocument";
 
 export function DocumentsSection({ sessionId }: { sessionId: string }) {
   const { data: documents, error, refetch } = useDocuments(sessionId);
@@ -40,7 +41,7 @@ export function DocumentsSection({ sessionId }: { sessionId: string }) {
   );
 }
 
-function DocumentList({ sessionId, documents }: { sessionId: string; documents: Document[] }) {
+function DocumentList({ sessionId, documents }: { sessionId: string; documents: SessionDocument[] }) {
   if (documents.length === 0) {
     return (
       <EmptyState
@@ -58,7 +59,7 @@ function DocumentList({ sessionId, documents }: { sessionId: string; documents: 
   );
 }
 
-function DocumentRow({ sessionId, document }: { sessionId: string; document: Document }) {
+function DocumentRow({ sessionId, document }: { sessionId: string; document: SessionDocument }) {
   const rowRef = useRef<HTMLLIElement>(null);
   const [viewing, setViewing] = useState(false);
   const { confirm, dialog } = useConfirm();
@@ -66,7 +67,14 @@ function DocumentRow({ sessionId, document }: { sessionId: string; document: Doc
     beforeRemove: () => rowRef.current && moveFocusOut(rowRef.current, rowRef.current.closest("section")?.querySelector("h2")),
   });
   const name = documentName(document);
-  const problem = readingProblem(document);
+  const viewRef = useRef<HTMLButtonElement>(null);
+  const prepare = usePrepareDocument(sessionId);
+  const preparation = usePreparation(sessionId, document);
+  const { label, message } = preparation
+    ? PREPARATION_TEXT[preparation]
+    : { label: STATUS_LABELS[document.status], message: readingProblem(document) };
+  const busy = preparation === "running" || preparation === "slow";
+  const failed = document.status === "failed" || preparation === "failed" || preparation === "stuck";
 
   // Next.js keeps this page alive after leaving it. Without this, the dialog would still be open on return.
   useLayoutEffect(() => () => setViewing(false), []);
@@ -86,16 +94,23 @@ function DocumentRow({ sessionId, document }: { sessionId: string; document: Doc
     <li ref={rowRef} className="flex flex-col gap-xs rounded-card border border-border bg-surface p-md">
       <div className="flex items-start justify-between gap-md">
         <p className="line-clamp-2 min-w-0 font-medium wrap-anywhere">{name}</p>
-        <p className={`shrink-0 text-sm ${document.status === "failed" ? "text-danger" : "text-muted"}`}>
-          {STATUS_LABELS[document.status]}
+        <p role="status" className={`flex shrink-0 items-center gap-xs text-sm ${failed && !busy ? "text-danger" : "text-muted"}`}>
+          {busy && <Spinner label={null} className="size-4" />}
+          {label}
         </p>
       </div>
       <p className="text-sm text-muted">
         {TYPE_LABELS[document.document_type]} · {formatSize(document.file_size)}
       </p>
-      {problem && <p className="text-sm">{problem}</p>}
+      {message && <p className="text-sm">{message}</p>}
       <div className="mt-xs flex flex-wrap gap-sm">
-        <Button variant="secondary" aria-label={`View text of ${name}`} className="min-h-11" onClick={() => setViewing(true)}>
+        <Button
+          ref={viewRef}
+          variant="secondary"
+          aria-label={`View text of ${name}`}
+          className="min-h-11"
+          onClick={() => setViewing(true)}
+        >
           View text
         </Button>
         {/* aria-disabled, not disabled: a disabled button would drop the keyboard focus. */}
@@ -108,6 +123,18 @@ function DocumentRow({ sessionId, document }: { sessionId: string; document: Doc
         >
           {isPending ? "Deleting…" : "Delete"}
         </Button>
+        {(preparation === "none" || preparation === "failed") && (
+          <Button
+            aria-label={preparation === "none" ? `Prepare ${name}` : `Try again to prepare ${name}`}
+            className="min-h-11"
+            onClick={() => {
+              viewRef.current?.focus(); // this button is about to disappear
+              prepare(document.id);
+            }}
+          >
+            {preparation === "none" ? "Prepare" : "Try again"}
+          </Button>
+        )}
       </div>
       {viewing && <DocumentTextDialog document={document} onClose={() => setViewing(false)} />}
       {dialog}
