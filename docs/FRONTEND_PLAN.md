@@ -30,6 +30,7 @@ Playwright against local stack: signup→login→create session→upload sample 
 
 ## Backend gaps / questions (found while reading the code)
 - **A running interview turn can't be told from a stopped one** (#50): `GET /sessions/{id}/interview` says `interrupted` for both, and nothing stops two turns from running at once. Pressing Continue while another window is still working would run the same steps twice. The UI never sends by itself and keeps looking for the result. A `running` status, or refusing a second turn, would close it.
+- **An interrupted interview doesn't say which question it was at** (#51): `GET /sessions/{id}/interview` leaves out `current_question` and `question_number` then. After a failure the app shows the question and answer it still remembers, but after a reload it can only offer Continue (the answer is in History).
 - Rate-limit dependencies exist but aren't wired to routes.
 - No refresh token, no session rename/update.
 - The interview stream also emits a `__interrupt__` stage when it pauses for an answer. Ignore it in the UI.

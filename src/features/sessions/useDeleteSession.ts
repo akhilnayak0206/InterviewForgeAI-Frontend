@@ -1,5 +1,6 @@
 import { type InfiniteData, useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/toast";
+import { removeDrafts } from "@/features/interview/drafts";
 import { ApiError, getApiClient } from "@/lib/api";
 import { deleteSession } from "@/lib/api/sessions";
 import type { Page, Session } from "@/lib/api/types";
@@ -26,6 +27,7 @@ export function useDeleteSession({ beforeRemove }: { beforeRemove: () => void })
     onSuccess: (_, id) => {
       beforeRemove();
       toast.success("Session deleted");
+      removeDrafts(id); // nothing left to warn about
       queryClient.removeQueries({ queryKey: sessionKeys.detail(id) });
       queryClient.setQueryData<InfiniteData<Page<Session>>>(
         sessionKeys.list(),

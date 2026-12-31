@@ -72,7 +72,7 @@ Body `{resume_text?(≥50 chars), answer?(≥1), max_questions?: 5 (1–20)}`
 - The server decides by its own saved state, not by the body. Sending no `answer` while it waits for one → SSE error.
 - Already finished → SSE error `This interview is already completed. Start a new session.`
 - Each stage runs once per turn, and question numbers start at 1.
-- `resume_text` over 50,000 characters always fails (it is saved as a message), so the app checks that first.
+- `resume_text` or `answer` over 50,000 characters always fails (it is saved as a message), so the app checks that first. An `answer` of only spaces is accepted; the app refuses it.
 - Closing the connection stops the turn on the server (seen live in #50); it stays `interrupted` until the next POST.
 
 SSE events:

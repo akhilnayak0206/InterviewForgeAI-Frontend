@@ -82,6 +82,16 @@ body {
   --muted: color-mix(in srgb, var(--foreground) 8%, transparent);
 }
 
+/* streamdown puts the marker inside the text, so a second line would start under the bullet instead of under the text. */
+.streaming-text :is(ul, ol) {
+  list-style-position: outside;
+  padding-inline-start: 1.5rem;
+}
+/* Room for "10." */
+.streaming-text ol {
+  padding-inline-start: 1.75rem;
+}
+
 /*
  * streamdown puts its caret after the last block. For lists, quotes, code and tables that is a new line which
  * vanishes again later (a jump), so there the caret goes to the last line of text instead, or is left out.
