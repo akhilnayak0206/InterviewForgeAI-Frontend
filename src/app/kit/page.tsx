@@ -62,7 +62,7 @@ export default function KitPage() {
         <div className="grid gap-md sm:grid-cols-2">
           <Input label="Full name" placeholder="Ada Lovelace" />
           <Input label="Email" type="email" defaultValue="ada@example.com" />
-          <Input label="Password" type="password" defaultValue="short" error="Use at least 8 characters." />
+          <Input label="Password" type="password" defaultValue="short" hint="At least 8 characters" error="This password is too short." />
           <Input label="Disabled field" defaultValue="Can't edit this" disabled />
         </div>
       </Section>

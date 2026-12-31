@@ -26,7 +26,7 @@ test("every component and variant renders on /kit", async ({ page, shot }) => {
 test("inputs expose label and error through aria", async ({ page }) => {
   const invalid = page.getByRole("textbox", { name: "Password" }).or(page.getByLabel("Password"));
   await expect(invalid).toHaveAttribute("aria-invalid", "true");
-  await expect(invalid).toHaveAccessibleDescription("Use at least 8 characters.");
+  await expect(invalid).toHaveAccessibleDescription("At least 8 characters This password is too short.");
   const valid = page.getByRole("textbox", { name: "Email" });
   await expect(valid).not.toHaveAttribute("aria-invalid");
   await expect(valid).toHaveAccessibleDescription("");
