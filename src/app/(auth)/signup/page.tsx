@@ -2,6 +2,9 @@ export const metadata = {
   title: "Sign up · InterviewForge",
 };
 
+// GuestOnly hides this page until we know nobody is signed in, so there is nothing to validate at build time.
+export const instant = false;
+
 // Placeholder. The real form arrives in Epic 1.
 export default function SignupPage() {
   return (

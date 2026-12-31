@@ -54,7 +54,8 @@ e2e/
 - **Trailing slashes:** only `lib/api/*` builds URLs, and it uses the paths exactly as in `docs/API.md` (collection routes end in `/`, interview route does not).
 - **Login is form-encoded** (`username` = email); everything else JSON; upload is multipart field `file`.
 - **Errors:** every failure becomes `ApiError`; UI shows `error.message`. 422 `detail[]` is mapped to `fieldErrors`. SSE `error` events surface as the same type. HTTP 200 with a stream `error` event is still an error.
-- **401** anywhere → clear token, redirect to `/login?reason=expired`. Pages under `(app)` are guarded by `features/auth/AuthGuard`; nothing else needs to check. Each page there exports `instant = false` (the guard hides it during prerendering).
+- **401** anywhere → clear token, redirect to `/login?reason=expired`. Pages under `(app)` are guarded by `features/auth/AuthGuard`; nothing else needs to check. Pages under `(auth)` sit behind the opposite, `features/auth/GuestOnly`: anyone with a token goes to `/`. Every page in both groups exports `instant = false` (the guard hides it during prerendering).
+- **Forms:** plain `<form noValidate>` read with `FormData`, a TanStack mutation, `useFieldErrors` for messages and focus, `FormError` for a failed request. No form library. Emails always go through `normalizeEmail` (the backend is case-sensitive).
 - **Loading/empty/error:** every data view renders all three using the kit (`Spinner`, `EmptyState`, inline error with retry).
 - **Streams:** abort on unmount (`AbortController`); never lose a typed answer on failure.
 - **Tests:** each story ships a Playwright spec per acceptance criterion with stubbed API, screenshots via `page.screenshot` into `test-results/`.
