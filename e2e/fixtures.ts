@@ -5,7 +5,7 @@ export { expect };
 /** Must equal the base URL the app uses (NEXT_PUBLIC_API_URL). */
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api/v1";
 
-/** localStorage key for the login token. T7 (tokenStore) must use this same key. */
+/** localStorage key for the login token. Must match TOKEN_KEY in src/lib/auth/tokenStore.ts. */
 export const TOKEN_KEY = "interviewforge.token";
 
 export type MockResponse = {
@@ -56,6 +56,17 @@ export async function mockApi(page: Page, routes: MockRoutes): Promise<void> {
     });
   });
 }
+
+/** The user `GET /auth/me` returns in stubbed tests. Pages inside (app) need `mockApi(page, { ...ME })` and `signedIn`. */
+export const USER = {
+  id: "u1",
+  email: "test@example.com",
+  full_name: "Test User",
+  is_active: true,
+  created_at: "2026-01-01T00:00:00Z",
+  updated_at: "2026-01-01T00:00:00Z",
+};
+export const ME: MockRoutes = { "GET /auth/me": { json: USER } };
 
 /** Build a text/event-stream body from events, matching the backend's `data: {json}\n\n` format. */
 export function sseBody(events: Array<Record<string, unknown>>): MockResponse {
