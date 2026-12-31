@@ -1,24 +1,37 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { StreamingText } from "@/components/ui/streaming-text";
 import { NewSessionDialog } from "@/features/sessions/NewSessionDialog";
-import type { InterviewRequest, InterviewState } from "@/lib/api/types";
-import { currentStep, failureMessage } from "./interview";
+import type { InterviewState } from "@/lib/api/types";
+import { AnswerForm } from "./AnswerForm";
+import { isUnsent, saveDraft, useDrafts, type Draft } from "./drafts";
+import { currentStep, failureMessage, type Wanted } from "./interview";
 import { StartForm } from "./StartForm";
 import { useInterview } from "./useInterview";
 
 export function InterviewSection({ sessionId }: { sessionId: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLHeadingElement>(null);
   const { state, loadError, reload, events, turn } = useInterview(sessionId);
+  const drafts = useDrafts(sessionId);
+  const question = state?.status === "waiting_for_answer" ? state.question_number : undefined;
+  // Written for a question that got answered some other way, for example in a second window.
+  const leftover = drafts.filter((draft) => isUnsent(draft) && draft.question !== question);
+  const lastWritten = drafts.findLast(({ text }) => text.trim() !== "");
 
-  function run(request?: InterviewRequest) {
-    headingRef.current?.focus({ preventScroll: true }); // the button is about to disappear
-    turn.run(request);
+  function run(wanted?: Wanted) {
+    headingRef.current?.focus(); // the button is about to disappear, and the progress shows under the heading
+    turn.run(wanted);
   }
+
+  // Go on to the new feedback, unless the user went somewhere else while waiting.
+  useEffect(() => {
+    if (turn.isSuccess && document.activeElement === headingRef.current) feedbackRef.current?.focus();
+  }, [turn.isSuccess]);
 
   return (
     <section aria-labelledby="interview-heading" className="flex flex-col gap-md">
@@ -31,7 +44,7 @@ export function InterviewSection({ sessionId }: { sessionId: string }) {
           <Card className="flex items-center gap-md p-md">
             <Spinner label={null} className="size-5 shrink-0 text-brand" />
             <div>
-              <p className="font-medium">{currentStep(events, state?.status !== "not_started")}</p>
+              <p className="font-medium">{state && currentStep(events, state)}</p>
               <p className="text-sm text-muted">This can take a minute. Stay on this tab until it is ready.</p>
             </div>
           </Card>
@@ -41,7 +54,7 @@ export function InterviewSection({ sessionId }: { sessionId: string }) {
             <span className="sr-only">Loading your interview</span>
           </span>
         ) : (
-          turn.isSuccess && state?.status === "waiting_for_answer" && "Your question is ready."
+          turn.isSuccess && state && readyMessage(state)
         )}
       </div>
 
@@ -68,21 +81,85 @@ export function InterviewSection({ sessionId }: { sessionId: string }) {
           onAction={() => run()}
         />
       )}
-      {state?.status === "waiting_for_answer" && !turn.isPending && <Question state={state} />}
+      {state?.status === "interrupted" && lastWritten && <WrittenAnswer draft={lastWritten} />}
+      {(state?.status === "waiting_for_answer" || state?.status === "completed") && !turn.isPending && (
+        <>
+          {leftover.map((draft) => (
+            <WrittenAnswer
+              key={draft.question}
+              draft={draft}
+              note="This question is already answered, maybe in another window. Copy your text if you still need it."
+              onRemove={() => {
+                headingRef.current?.focus();
+                saveDraft({ ...draft, text: "" });
+              }}
+            />
+          ))}
+          {state.previous_feedback && <Feedback state={state} headingRef={feedbackRef} />}
+        </>
+      )}
+      {/* Stays during a turn, so the answer can be read while it is graded. */}
+      {state?.status === "waiting_for_answer" && (
+        <Card as="section" className="flex flex-col gap-md p-md">
+          <h3 className="text-sm font-medium text-muted">
+            Question {state.question_number} of {state.max_questions}
+          </h3>
+          <div className="wrap-anywhere">
+            <StreamingText text={state.current_question ?? ""} isStreaming={false} />
+          </div>
+          <AnswerForm
+            key={state.question_number}
+            sessionId={sessionId}
+            question={state.question_number ?? 0}
+            asked={state.current_question ?? ""}
+            isSending={turn.isPending}
+            error={turn.question === state.question_number ? turn.error : null}
+            onSend={run}
+          />
+        </Card>
+      )}
       {state?.status === "completed" && <Report state={state} />}
     </section>
   );
 }
 
-function Question({ state }: { state: InterviewState }) {
+function readyMessage(state: InterviewState): string | null {
+  if (state.status === "completed") return "Your report is ready.";
+  if (state.status !== "waiting_for_answer") return null;
+  return state.previous_feedback ? "Your feedback and the next question are ready." : "Your question is ready.";
+}
+
+function Feedback({ state, headingRef }: { state: InterviewState; headingRef: Ref<HTMLHeadingElement> }) {
   return (
-    <Card as="section" className="flex flex-col gap-sm p-md">
-      <h3 className="text-sm font-medium text-muted">
-        Question {state.question_number} of {state.max_questions}
-      </h3>
-      <div className="wrap-anywhere">
-        <StreamingText text={state.current_question ?? ""} isStreaming={false} />
+    <Card as="section" className="flex flex-col gap-md p-md">
+      <div className="flex flex-wrap items-baseline justify-between gap-sm">
+        <h3 ref={headingRef} tabIndex={-1} className="font-semibold">
+          Feedback on your last answer
+        </h3>
+        <p className="font-medium">Score: {state.previous_score ?? 0} out of 100</p>
       </div>
+      <div className="wrap-anywhere">
+        <StreamingText text={state.previous_feedback ?? ""} isStreaming={false} />
+      </div>
+    </Card>
+  );
+}
+
+/** An answer that can no longer be changed here. */
+function WrittenAnswer({ draft, note, onRemove }: { draft: Draft; note?: string; onRemove?: () => void }) {
+  return (
+    <Card as="section" className="flex flex-col items-start gap-sm p-md">
+      <h3 className="font-semibold">Your answer to question {draft.question}</h3>
+      {note && <p className="text-sm">{note}</p>}
+      <div className="text-sm wrap-anywhere text-muted">
+        <StreamingText text={draft.asked} isStreaming={false} />
+      </div>
+      <p className="text-sm wrap-anywhere whitespace-pre-wrap">{draft.text}</p>
+      {onRemove && (
+        <Button variant="secondary" onClick={onRemove}>
+          Remove this text
+        </Button>
+      )}
     </Card>
   );
 }

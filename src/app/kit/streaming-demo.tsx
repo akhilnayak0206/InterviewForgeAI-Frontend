@@ -37,6 +37,14 @@ const UNSAFE = `Raw HTML stays text: <b id="unsafe-html">bold</b> <img src="x" o
 
 A [script link](javascript:window.__unsafe=1), a [data link](data:text/html,hello) and an image: ![tracker](https://example.com/pixel.png)`;
 
+const LISTS = `- A list item that is long enough to need a second line on every screen, also on a wide one, so that you can see where that second line starts.
+  - A nested item that is long enough to need a second line too, because feedback often has a point with details under it, like this.
+    1. And a numbered one inside that, again with enough words to need a second line on every screen, even on a wide one like this.
+- Short item
+
+9. A numbered item that is long enough to need a second line on every screen, also on a wide one, so that you can see where it starts.
+10. Two digits, and again long enough to need a second line on every screen, also on a wide one, so that you can see where it starts.`;
+
 // Pieces of about one word, like the tokens the backend sends.
 const TOKENS = ANSWER.match(/\s*\S{1,6}/g) ?? [];
 
@@ -67,6 +75,11 @@ export function StreamingDemo() {
       <Card className="p-lg">
         <div data-testid="stream">
           <StreamingText text={TOKENS.slice(0, count).join("")} isStreaming={isStreaming} />
+        </div>
+      </Card>
+      <Card className="p-lg">
+        <div data-testid="lists">
+          <StreamingText text={LISTS} isStreaming={false} />
         </div>
       </Card>
       <p className="text-sm text-muted">Unsafe input: HTML, script links and images from the model must do nothing.</p>
