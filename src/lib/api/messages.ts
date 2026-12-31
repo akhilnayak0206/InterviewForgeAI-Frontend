@@ -10,7 +10,7 @@ export function createMessage(client: ApiClient, sessionId: string, body: Create
   });
 }
 
-/** GET /sessions/{id}/messages/ (oldest first; default page size 50). */
+/** GET /sessions/{id}/messages/ (newest first; default page size 50). */
 export function listMessages(
   client: ApiClient,
   sessionId: string,

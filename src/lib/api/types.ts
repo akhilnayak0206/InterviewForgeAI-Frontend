@@ -123,7 +123,7 @@ export type Document = {
   updated_at: string;
 };
 
-/** `GET /documents/{id}`: the document plus its extracted text. Nullability is assumed; see FRONTEND_PLAN. */
+/** `GET /documents/{id}`: the document plus its extracted text. Null when nothing could be read. */
 export type DocumentDetail = Document & { extracted_text: string | null };
 
 export type UploadDocumentParams = {

@@ -77,6 +77,8 @@ async function open(
   return { sent, listed };
 }
 
+/** The buttons at the end of every row. */
+const BUTTONS = "View textDelete";
 const rows = (page: Page) => page.getByRole("list", { name: "Documents" }).getByRole("listitem");
 const input = (page: Page) => page.getByLabel("Choose a file");
 const alert = (page: Page) => page.getByRole("main").getByRole("alert");
@@ -121,11 +123,11 @@ test("lists name, type, size and status", async ({ page }) => {
   ]);
   await expect(rows(page)).toHaveText([
     /^file-6.pdfReadingResume · 2 KBIf this doesn't change, the file may be password-protected/,
-    "file-5.pdfPreparingResume · 10.0 MB",
-    "file-4.pdfReadyResume · 900 B",
-    `file-3.pdfCouldn't readResume · 2 KB${SCANNED}`,
-    "job.txtReadJob description · 2 KB",
-    "Unnamed fileReadResume · 2 KB",
+    `file-5.pdfPreparingResume · 10.0 MB${BUTTONS}`,
+    `file-4.pdfReadyResume · 900 B${BUTTONS}`,
+    `file-3.pdfCouldn't readResume · 2 KB${SCANNED}${BUTTONS}`,
+    `job.txtReadJob description · 2 KB${BUTTONS}`,
+    `Unnamed fileReadResume · 2 KB${BUTTONS}`,
   ]);
 });
 
@@ -174,7 +176,7 @@ test("pick a resume: shows it is uploading, then lists it; it can't be sent twic
   await input(page).setInputFiles(file("resume.pdf"));
 
   release();
-  await expect(rows(page)).toHaveText(["resume.pdfReadResume · 2 KB"]);
+  await expect(rows(page)).toHaveText([`resume.pdfReadResume · 2 KB${BUTTONS}`]);
   await expect(page.getByText("Adding resume.pdf")).toHaveCount(0);
   expect(sent).toHaveLength(1);
   expect(sent[0]).toMatchObject({ type: "resume", session: ID });
@@ -194,7 +196,7 @@ for (const mimeType of ["text/plain;charset=utf-8", "application/octet-stream"])
     const { sent } = await open(page);
     await choose(page, "Job description");
     await input(page).setInputFiles(file("JOB.TXT", "Made-up job", mimeType));
-    await expect(rows(page)).toHaveText(["JOB.TXTReadJob description · 2 KB"]);
+    await expect(rows(page)).toHaveText([`JOB.TXTReadJob description · 2 KB${BUTTONS}`]);
     expect(sent[0].type).toBe("job_description");
     expect(sent[0].body).toContain("Content-Type: text/plain\r\n\r\nMade-up job");
   });
@@ -206,7 +208,7 @@ test("drop a file anywhere on the page", async ({ page, shot }) => {
   expect(await drag(page, "dragover", "h1", ["job.txt"])).toBe(true);
   await shot("dragging");
   expect(await drag(page, "drop", "h1", ["job.txt"])).toBe(true);
-  await expect(rows(page)).toHaveText(["job.txtReadJob description · 2 KB"]);
+  await expect(rows(page)).toHaveText([`job.txtReadJob description · 2 KB${BUTTONS}`]);
   // A dropped File here has an empty type.
   expect(sent[0].body).toContain("Content-Type: text/plain\r\n");
 });
@@ -290,13 +292,13 @@ for (const [name, documents, message] of duplicates) {
 }
 
 const failures: Array<[string, string, RegExp]> = [
-  ["scanned", SCANNED, /Please upload a PDF with selectable text\.$/],
-  ["password", "PDF is password-protected. Please upload an unprotected PDF.", /Please upload an unprotected PDF\.$/],
-  ["blank text", "Text file is empty.", /Text file is empty\. Add one with the job description in it\.$/],
+  ["scanned", SCANNED, /Please upload a PDF with selectable text\.View textDelete$/],
+  ["password", "PDF is password-protected. Please upload an unprotected PDF.", /Please upload an unprotected PDF\.View textDelete$/],
+  ["blank text", "Text file is empty.", /Text file is empty\. Add one with the job description in it\.View textDelete$/],
   [
     "damaged",
     "Failed to open PDF: Failed to open file '/app/uploads/u1/x.pdf' as type pdf.",
-    /The file may be damaged\. Check that it opens on your computer, save a new copy and add that\.$/,
+    /The file may be damaged\. Check that it opens on your computer, save a new copy and add that\.View textDelete$/,
   ],
 ];
 for (const [name, error_message, reason] of failures) {

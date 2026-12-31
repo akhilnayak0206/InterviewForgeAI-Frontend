@@ -36,7 +36,7 @@ Emails ending in reserved names (`.test`, `.example`, `.invalid`, `.localhost`) 
 | POST | `/sessions/` | `{title?: "Untitled Session"(≤256)}` → 201 `Session` |
 | GET | `/sessions/?page&page_size` | `{items: Session[], total, page, page_size}` |
 | GET | `/sessions/{id}` | 403 someone else's, 404 deleted or unknown, 422 when the id is not a UUID (technical message, don't show it) |
-| DELETE | `/sessions/{id}` | soft-deletes session + its messages, no restore; returns the Session. 404 when already deleted |
+| DELETE | `/sessions/{id}` | soft-deletes session + its messages and documents, no restore; returns the Session. 404 when already deleted |
 
 `Session = {id, user_id, title, status: draft|active|completed|archived, summary|null, created_at, updated_at}`
 (No update/rename endpoint exists. A newly created session has `status: "active"` — verified against the live backend. Whether the workflow ever changes it afterwards was not verified.)
@@ -45,10 +45,10 @@ Emails ending in reserved names (`.test`, `.example`, `.invalid`, `.localhost`) 
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/sessions/{sid}/messages/` | `{role: user|assistant|system, content (1–50000)}` → 201 |
-| GET | `/sessions/{sid}/messages/?page&page_size` | oldest-first transcript (default size 50) |
+| GET | `/sessions/{sid}/messages/?page&page_size` | transcript, **newest first** (default size 50), so page 1 is the latest messages and page 2 is older. New messages push older ones to the next page: de-duplicate by `id` |
 
 `Message = {id, session_id, role, content, created_at}`
-Chat and interview endpoints persist messages themselves — the UI normally only **reads** this list (e.g. to reload history).
+Chat and interview endpoints persist messages themselves — the UI normally only **reads** this list (e.g. to reload history). Saved from an interview: the resume and answers (`user`), the questions and the final report (`assistant`). The score and feedback after each answer are not. `content` can be only spaces.
 
 ## Free chat with the AI interviewer (title of session = topic)
 | Method | Path | Notes |
@@ -107,8 +107,8 @@ The workflow retrieves from the user's **indexed** documents linked to the sessi
 |---|---|---|
 | POST | `/documents/upload?document_type=resume\|job_description[&session_id=<uuid>]` | `multipart/form-data`, field **`file`**. resume = PDF only; JD = PDF or `.txt`. ≤10 MB, PDF magic bytes checked. Synchronous extraction. 201 `Document`. 400 bad type/empty, 413 too big, **409 duplicate file** (same contents in the same session, also as the other type or if the first one failed). An unreadable file is a **201 with `status: "failed"`**. The part's type must be exactly `application/pdf` or `text/plain`: a charset is refused |
 | GET | `/documents/?session_id&document_type&page&page_size` | list |
-| GET | `/documents/{id}` | `Document` + `extracted_text` |
-| DELETE | `/documents/{id}` | soft-delete |
+| GET | `/documents/{id}` | `Document` + `extracted_text` (plain text with line breaks; null when nothing could be read). 403 someone else's, 404 deleted or unknown |
+| DELETE | `/documents/{id}` | soft-delete, no restore; returns the Document. 404 when already deleted. The same file can be added again afterwards |
 | POST | `/documents/{id}/embed` | 202 `Job`. Only if status is `processed` or `indexed` (else 400). Re-embeds when indexed |
 
 `Document = {id, user_id, session_id|null, document_type, original_filename, mime_type, file_size, status, page_count|null, error_message|null, created_at, updated_at}`

@@ -2,4 +2,5 @@
 export const SESSION_SECTIONS = [
   { segment: "interview", label: "Interview" },
   { segment: "documents", label: "Documents" },
+  { segment: "history", label: "History" },
 ];

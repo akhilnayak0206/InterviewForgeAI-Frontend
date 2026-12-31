@@ -50,13 +50,13 @@ test("add documents: empty, resume, job description, scanned, damaged, password,
   await choose("Resume");
   await shot("2-type-chosen");
   await input.setInputFiles(resume);
-  await expect(rows).toHaveText([/^sample-resume\.pdfReadResume · \d+ B$/]);
+  await expect(rows).toHaveText([/^sample-resume\.pdfReadResume · \d+ B/]);
   await expect(page.getByText("sample-resume.pdf was added.")).toBeVisible();
   await shot("3-resume-added");
 
   await choose("Job description");
   await input.setInputFiles(file("sample-job.txt", "Made-up job: build APIs in Python.", "text/plain;charset=utf-8"));
-  await expect(rows.first()).toHaveText(/^sample-job\.txtReadJob description · \d+ B$/);
+  await expect(rows.first()).toHaveText(/^sample-job\.txtReadJob description · \d+ B/);
   await shot("4-job-description-added");
 
   await choose("Resume");

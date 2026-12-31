@@ -122,6 +122,7 @@ export function AddDocument({ sessionId, documents }: { sessionId: string; docum
           </span>
         ) : (
           added &&
+          (!documents || documents.some(({ id }) => id === added.id)) && // not deleted since
           (added.status === "failed"
             ? `${added.original_filename} was added, but we couldn't read it. The list below says why.`
             : `${added.original_filename} was added.`)
