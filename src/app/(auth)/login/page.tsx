@@ -1,19 +1,29 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { ExpiredNotice } from "@/features/auth/ExpiredNotice";
+import { LoginForm } from "@/features/auth/LoginForm";
 
 export const metadata = {
   title: "Log in · InterviewForge",
 };
 
-// Placeholder. The real form arrives in Epic 1.
+// GuestOnly hides this page until we know nobody is signed in, so there is nothing to validate at build time.
+export const instant = false;
+
 export default function LoginPage() {
   return (
-    <section className="flex flex-col gap-sm">
+    <section className="flex flex-col gap-md">
       <h1 className="text-xl font-semibold">Log in</h1>
       <Suspense>
         <ExpiredNotice />
       </Suspense>
-      <p className="text-sm text-muted">The login form arrives in Epic 1.</p>
+      <LoginForm />
+      <p className="text-center text-sm text-muted">
+        New here?{" "}
+        <Link href="/signup" className="font-medium text-brand underline">
+          Sign up
+        </Link>
+      </p>
     </section>
   );
 }
