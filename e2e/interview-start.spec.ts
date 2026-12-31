@@ -263,12 +263,12 @@ test("reload or come back later: the current question again, nothing sent", asyn
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await page.goBack();
   await expect(page.getByText(QUESTION)).toBeVisible();
-  await expect(page.getByRole("textbox")).toHaveCount(0); // answering is E4-2
+  await expect(page.getByLabel("Your answer")).toHaveValue("");
   expect(server.sent).toEqual([]);
 });
 
 for (const [name, reply, message] of [
-  ["the AI fails", failed, "Something went wrong while preparing your interview."],
+  ["the AI fails", failed, "Something went wrong on our side."],
   ["the connection drops", dropped, "The connection was lost."],
 ] as const) {
   test(`${name}: clear message, and Try again continues without sending the text again`, async ({ page, shot }) => {

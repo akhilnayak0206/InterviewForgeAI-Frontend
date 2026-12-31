@@ -9,8 +9,7 @@ import { documentKeys, documentName, isUnread } from "@/features/documents/docum
 import { useDocuments } from "@/features/documents/useDocuments";
 import { getApiClient } from "@/lib/api";
 import { getDocument } from "@/lib/api/documents";
-import type { InterviewRequest } from "@/lib/api/types";
-import { failureMessage, resumeProblem } from "./interview";
+import { failureMessage, resumeProblem, type Wanted } from "./interview";
 
 const OWN_TEXT = "";
 const QUESTION_COUNTS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -23,7 +22,7 @@ export function StartForm({
   sessionId: string;
   /** Why the last attempt failed. */
   error: Error | null;
-  onStart: (request: InterviewRequest) => void;
+  onStart: (wanted: Wanted) => void;
 }) {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [problem, setProblem] = useState<string | null>(null);

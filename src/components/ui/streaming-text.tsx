@@ -15,6 +15,7 @@ export function StreamingText({ text, isStreaming }: { text: string; isStreaming
       isAnimating={isStreaming}
       controls={controls}
       lineNumbers={false}
+      tableMaxHeight={0} // no limit: a table cut off at 300px hid its last rows
       linkSafety={linkSafety}
       disallowedElements={disallowedElements}
     >
