@@ -45,10 +45,10 @@ Emails ending in reserved names (`.test`, `.example`, `.invalid`, `.localhost`) 
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/sessions/{sid}/messages/` | `{role: user|assistant|system, content (1–50000)}` → 201 |
-| GET | `/sessions/{sid}/messages/?page&page_size` | oldest-first transcript (default size 50) |
+| GET | `/sessions/{sid}/messages/?page&page_size` | transcript, **newest first** (default size 50), so page 1 is the latest messages and page 2 is older. New messages push older ones to the next page: de-duplicate by `id` |
 
 `Message = {id, session_id, role, content, created_at}`
-Chat and interview endpoints persist messages themselves — the UI normally only **reads** this list (e.g. to reload history).
+Chat and interview endpoints persist messages themselves — the UI normally only **reads** this list (e.g. to reload history). Saved from an interview: the resume and answers (`user`), the questions and the final report (`assistant`). The score and feedback after each answer are not. `content` can be only spaces.
 
 ## Free chat with the AI interviewer (title of session = topic)
 | Method | Path | Notes |
