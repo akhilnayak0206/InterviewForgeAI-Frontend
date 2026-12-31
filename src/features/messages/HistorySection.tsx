@@ -1,8 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Spinner } from "@/components/ui/spinner";
+import { Loading, LoadError } from "@/components/ui/load-state";
 import { MessageList } from "./MessageList";
 import { useMessages } from "./useMessages";
 
@@ -23,17 +22,9 @@ export function HistorySection({ sessionId }: { sessionId: string }) {
           <MessageList messages={messages} {...earlier} />
         )
       ) : error ? (
-        <div className="flex flex-col items-center gap-md py-lg text-center">
-          <div role="alert">
-            <p className="font-medium">Could not load your messages.</p>
-            <p className="text-sm text-muted">Check your connection and try again.</p>
-          </div>
-          <Button onClick={() => void refetch()}>Try again</Button>
-        </div>
+        <LoadError title="Could not load your messages." onRetry={() => void refetch()} />
       ) : (
-        <div className="flex justify-center py-lg text-muted">
-          <Spinner label="Loading messages" />
-        </div>
+        <Loading label="Loading messages" />
       )}
     </section>
   );

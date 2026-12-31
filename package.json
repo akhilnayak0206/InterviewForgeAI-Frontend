@@ -19,6 +19,7 @@
     "streamdown": "^2.8.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { ButtonLink } from "@/components/ui/button";
+import { Loading, LoadError } from "@/components/ui/load-state";
+import { PageHeading } from "@/components/ui/page-heading";
 import { ApiError } from "@/lib/api";
 import { SessionMeta, sessionTitle } from "./session";
 import { SessionTabs } from "./SessionTabs";
@@ -51,7 +52,7 @@ export function SessionView({ id, children }: { id: string; children: ReactNode 
           <span aria-hidden="true">← </span>Back to dashboard
         </Link>
         <header className="flex flex-col gap-xs">
-          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{sessionTitle(session)}</h1>
+          <PageHeading className="self-start text-2xl tracking-tight wrap-anywhere">{sessionTitle(session)}</PageHeading>
           <SessionMeta session={session} />
         </header>
         <SessionTabs id={id} />
@@ -61,32 +62,24 @@ export function SessionView({ id, children }: { id: string; children: ReactNode 
   }
   if (error) {
     return (
-      <Problem
-        title="We couldn't load this session"
-        description="The server is not responding properly. Check your connection and try again."
-      >
-        <Button onClick={() => void refetch()}>Try again</Button>
+      <LoadError title={<PageHeading>Could not load this session</PageHeading>} onRetry={() => void refetch()}>
         <ButtonLink href="/" variant="secondary">
           Back to dashboard
         </ButtonLink>
-      </Problem>
+      </LoadError>
     );
   }
   return <SessionLoading />;
 }
 
 export function SessionLoading() {
-  return (
-    <div className="flex justify-center py-xl text-muted">
-      <Spinner label="Loading session" />
-    </div>
-  );
+  return <Loading label="Loading session" />;
 }
 
 function Problem({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-sm py-xl text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <PageHeading>{title}</PageHeading>
       <p className="text-sm text-muted">{description}</p>
       <div className="mt-md flex flex-wrap justify-center gap-sm">{children}</div>
     </div>

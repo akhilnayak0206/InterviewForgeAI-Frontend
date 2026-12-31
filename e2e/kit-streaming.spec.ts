@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-// T8 (#19): StreamingText on /kit. The page clock is frozen, so every test decides how many tokens have arrived.
+// T8 (#19): StreamingText on /kit. The page clock is stopped, so every test decides how many tokens have arrived.
 const TOKEN_MS = 40;
 const stream = (page: Page) => page.getByTestId("stream");
 const tokens = (page: Page, count: number) => page.clock.runFor(TOKEN_MS * count);
@@ -29,8 +29,10 @@ test.beforeEach(async ({ page }) => {
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  await page.clock.install();
+  const start = Date.now();
+  await page.clock.install({ time: start });
   await page.goto("/kit");
+  await page.clock.pauseAt(start + 3_600_000); // before Start: until here the clock runs
   await page.getByRole("button", { name: "Start" }).click();
 });
 
@@ -43,7 +45,7 @@ for (const width of [1280, 375]) {
     const measure = () =>
       stream(page).evaluate((root) => {
         const top = root.getBoundingClientRect().top;
-        const markdown = root.firstElementChild as HTMLElement;
+        const markdown = root.querySelector<HTMLElement>(".streaming-text")!;
         const blocks = [...markdown.children];
         // The card, not the text box: margins at the bottom of the text only show up there.
         const cardHeight = () => root.parentElement!.getBoundingClientRect().height;
@@ -109,7 +111,7 @@ test("the caret follows the text while streaming and is gone when it ends", asyn
   await shot("dark");
 
   await page.getByRole("button", { name: "Replay" }).click();
-  await tokens(page, 2);
+  await streamUntil(page, "Feedback");
   await expect(stream(page)).toHaveText(/^Feedback/);
   expect(await carets(page)).toBe(1);
 });

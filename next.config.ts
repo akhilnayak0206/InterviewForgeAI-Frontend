@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  devIndicators: false, // the button covers content on phones, and takes the first Tab
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -80,7 +80,7 @@ test("a server failure keeps the user signed in and offers a retry", async ({ pa
   let up = false;
   await mockApi(page, { "GET /auth/me": () => (up ? ME["GET /auth/me"] as MockResponse : { status: 503, json: { detail: "Service unavailable" } }) });
   await page.goto("/");
-  await expect(page.getByRole("alert").filter({ hasText: "Service unavailable" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Could not load your account." })).toBeVisible();
   expect(await token(page)).toBe("test-token");
   await shot("backend-down");
   up = true;

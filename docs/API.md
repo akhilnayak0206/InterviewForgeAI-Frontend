@@ -22,7 +22,7 @@ Live OpenAPI: `http://127.0.0.1:8000/docs` and `/openapi.json` once the backend 
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | POST | `/auth/signup` | JSON `{email, password(min 8), full_name?(≤256)}` | 201 `User`. **No token** — must log in after. 409 if email exists |
-| POST | `/auth/login` | **form-urlencoded** `username=<email>&password=...` (NOT JSON) | `{access_token, token_type:"bearer"}`; 401 `Incorrect email or password.` The email is compared case-sensitively, so the app sends it trimmed and in lowercase |
+| POST | `/auth/login` | **form-urlencoded** `username=<email>&password=...` (NOT JSON) | `{access_token, token_type:"bearer"}`; 401 `Incorrect email or password.` Capitals in the email don't matter. The app sends it trimmed and in lowercase |
 | GET | `/auth/me` | — | `User` |
 | GET | `/users/{user_id}` | — | `User`; 403 unless it is yourself (prefer `/auth/me`) |
 

@@ -174,6 +174,12 @@ test("one resume in the session: its text is filled in and can be changed", asyn
   expect(server.sent[0].resume_text).toBe(`${textOf(1)} Also Redis.`);
 });
 
+test("a resume that was read but not prepared can still be used", async ({ page }) => {
+  await open(page, NOT_STARTED, [doc(1, { status: "failed", error_message: "Embedding failed: provider error" })]);
+  await expect(text(page)).toHaveValue(textOf(1));
+  await expect(page.getByText("Not ready yet: resume-1.pdf.")).toBeVisible();
+});
+
 test("several resumes: pick one; changes to each text are kept", async ({ page }) => {
   await open(page, NOT_STARTED, [doc(2), doc(1)]);
   await expect(text(page)).toHaveValue(textOf(2));
@@ -394,7 +400,7 @@ test("the state can't load: clear message, and Try again recovers", async ({ pag
   await open(page, waiting());
   await page.route(`**/api/v1${ENDPOINT}`, (route) => route.abort());
   await page.reload();
-  await expect(alert(page)).toContainText("We couldn't load your interview");
+  await expect(alert(page)).toContainText("Could not load your interview.");
   await shot("load-failed");
   await page.unroute(`**/api/v1${ENDPOINT}`);
   await tryAgain(page).click();

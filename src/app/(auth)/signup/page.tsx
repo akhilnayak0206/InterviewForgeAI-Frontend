@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeading } from "@/components/ui/page-heading";
 import { SignUpForm } from "@/features/auth/SignUpForm";
 
 export const metadata = {
@@ -11,7 +12,7 @@ export const instant = false;
 export default function SignupPage() {
   return (
     <section className="flex flex-col gap-md">
-      <h1 className="text-xl font-semibold">Sign up</h1>
+      <PageHeading className="self-start text-xl">Sign up</PageHeading>
       <SignUpForm />
       <p className="text-center text-sm text-muted">
         Already have an account?{" "}

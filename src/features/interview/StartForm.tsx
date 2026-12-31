@@ -5,7 +5,7 @@ import { useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select, Textarea } from "@/components/ui/input";
-import { documentKeys, documentName, isUnread } from "@/features/documents/document";
+import { couldNotRead, documentKeys, documentName, isUnread } from "@/features/documents/document";
 import { useDocuments } from "@/features/documents/useDocuments";
 import { getApiClient } from "@/lib/api";
 import { getDocument } from "@/lib/api/documents";
@@ -33,9 +33,9 @@ export function StartForm({
 
   const documents = useDocuments(sessionId);
   const resumes = (documents.data ?? []).filter(
-    (document) => document.document_type === "resume" && document.status !== "failed" && !isUnread(document),
+    (document) => document.document_type === "resume" && !couldNotRead(document) && !isUnread(document),
   );
-  const notReady = (documents.data ?? []).filter(({ status }) => status !== "indexed" && status !== "failed");
+  const notReady = (documents.data ?? []).filter((document) => document.status !== "indexed" && !couldNotRead(document));
 
   const source = picked ?? resumes[0]?.id ?? OWN_TEXT;
   const resumeText = useQuery({

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { PageHeading } from "@/components/ui/page-heading";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { LoginNotice } from "@/features/auth/LoginNotice";
 
@@ -13,7 +14,7 @@ export const instant = false;
 export default function LoginPage() {
   return (
     <section className="flex flex-col gap-md">
-      <h1 className="text-xl font-semibold">Log in</h1>
+      <PageHeading className="self-start text-xl">Log in</PageHeading>
       <Suspense>
         <LoginNotice />
       </Suspense>

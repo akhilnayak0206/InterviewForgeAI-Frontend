@@ -3,8 +3,8 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Loading, LoadError } from "@/components/ui/load-state";
 import { Textarea } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { MessageList } from "@/features/messages/MessageList";
 import { useMessages } from "@/features/messages/useMessages";
 import type { Message } from "@/lib/api/types";
@@ -28,17 +28,9 @@ export function ChatSection({ sessionId }: { sessionId: string }) {
       {messages ? (
         <Conversation sessionId={sessionId} messages={messages} earlier={earlier} />
       ) : error ? (
-        <div className="flex flex-col items-center gap-md py-lg text-center">
-          <div role="alert">
-            <p className="font-medium">Could not load your messages.</p>
-            <p className="text-sm text-muted">Check your connection and try again.</p>
-          </div>
-          <Button onClick={() => void refetch()}>Try again</Button>
-        </div>
+        <LoadError title="Could not load your messages." onRetry={() => void refetch()} />
       ) : (
-        <div className="flex justify-center py-lg text-muted">
-          <Spinner label="Loading messages" />
-        </div>
+        <Loading label="Loading messages" />
       )}
     </section>
   );
