@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { StreamingDemo } from "./streaming-demo";
 
 export const metadata = { title: "UI kit · InterviewForge" };
 
@@ -88,6 +89,10 @@ export default function KitPage() {
 
       <Section title="Avatar">
         <Avatar initial="A" />
+      </Section>
+
+      <Section title="StreamingText">
+        <StreamingDemo />
       </Section>
     </main>
   );
