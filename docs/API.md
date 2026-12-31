@@ -100,7 +100,7 @@ SSE events:
 `previous_feedback` and `previous_score` are there as soon as an answer was graded. Errors as for `GET /sessions/{id}` (403, 404, 422).
 
 ### RAG hookup
-The workflow retrieves from the user's **indexed** documents linked to the session: upload with `?session_id=<sid>` and run `/embed` *before* turn 1. Without indexed docs it falls back to just `resume_text` (graceful).
+The workflow retrieves from the user's **indexed** documents linked to the session: upload with `?session_id=<sid>` and run `/embed` *before* turn 1 (the app does that by itself after an upload). Without indexed docs it falls back to just `resume_text` (graceful).
 
 ## Documents
 | Method | Path | Notes |
@@ -109,23 +109,23 @@ The workflow retrieves from the user's **indexed** documents linked to the sessi
 | GET | `/documents/?session_id&document_type&page&page_size` | list |
 | GET | `/documents/{id}` | `Document` + `extracted_text` (plain text with line breaks; null when nothing could be read). 403 someone else's, 404 deleted or unknown |
 | DELETE | `/documents/{id}` | soft-delete, no restore; returns the Document. 404 when already deleted. The same file can be added again afterwards |
-| POST | `/documents/{id}/embed` | 202 `Job`. Only if status is `processed` or `indexed` (else 400). Re-embeds when indexed |
+| POST | `/documents/{id}/embed` | Prepares a document for the interview. 202 `Job`. Allowed for `processed`, `indexed` (embeds again) and `failed` documents that have text; else 400. A second request while one is waiting is accepted and runs twice, so don't send it |
 
 `Document = {id, user_id, session_id|null, document_type, original_filename, mime_type, file_size, status, page_count|null, error_message|null, created_at, updated_at}`
-`status`: `uploading → uploaded → extracting → processed → embedding → indexed` (or `failed` — `error_message` can contain server paths, so only show known ones).
+`status`: `uploading → uploaded → extracting → processed → embedding → indexed` (or `failed` — `error_message` can contain server paths, so only show known ones). `failed` has two meanings: the file couldn't be read, or, when `error_message` starts with `Embedding failed:`, it was read but couldn't be prepared. Between `/embed` and the worker picking the job up it is still `processed`, and between two attempts it is `failed`, so ask the jobs as well.
 
 ## Jobs (background work, ARQ worker must be running)
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/jobs/?job_type&status&page&page_size` | list own jobs |
-| GET | `/jobs/{id}` | poll this (every 1–2 s) after `/embed`; stop on `completed`/`dead` (and `failed` once attempts exhausted) |
+| GET | `/jobs/?job_type&status&page&page_size` | list own jobs, newest first, for all sessions. `payload.document_id` says which document |
+| GET | `/jobs/{id}` | one job. The app polls the list instead, because it also has to find the jobs after a refresh |
 
 `Job = {id, user_id, job_type:"embed_document", status: pending|running|completed|failed|dead, payload, result|null, error|null, progress(0–100), progress_message|null, attempts, max_attempts, created_at, started_at|null, completed_at|null}`
-`failed` may auto-retry (→ pending) until `dead`. Without the worker, jobs stay `pending` forever — show a timeout hint.
+`pending → running → completed`, or `failed` and tried again by itself after a few seconds, then `dead` after 3 attempts: only `completed` and `dead` are the end. `started_at` is the current attempt. `progress` jumps from 25 to 100. Without the worker, jobs stay `pending` forever; when it crashes midway, the job stays `running` and the document `embedding`, and `/embed` then refuses it.
 
 ## Typical user journeys (what the UI must cover)
 1. **Onboarding**: signup → login → store token → `/auth/me`.
-2. **New interview**: create session → (optional) upload resume/JD with `session_id` → embed → poll job → interview turn 1 with resume text (prefill from document `extracted_text`) → answer loop → final report.
+2. **New interview**: create session → (optional) upload resume/JD with `session_id` → it is prepared by itself (embed + poll) → interview turn 1 with resume text (prefill from document `extracted_text`) → answer loop → final report.
 3. **History**: list sessions → open one → read messages.
 4. **Free chat**: session → `/chat/stream`.
 5. **Housekeeping**: delete session/document.

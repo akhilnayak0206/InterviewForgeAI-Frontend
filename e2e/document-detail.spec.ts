@@ -26,7 +26,7 @@ const doc = (n: number, overrides: Partial<Document> = {}): Document => ({
   original_filename: `file-${n}.pdf`,
   mime_type: "application/pdf",
   file_size: 2048,
-  status: "processed",
+  status: "indexed",
   page_count: 1,
   error_message: null,
   created_at: "2026-03-04T12:00:00Z",
@@ -55,6 +55,7 @@ async function open(
     ...ME,
     [`GET /sessions/${ID}`]: { json: SESSION },
     "GET /sessions/": { json: { items: [SESSION], total: 1, page: 1, page_size: 20 } },
+    "GET /jobs/": { json: { items: [], total: 0, page: 1, page_size: 100 } },
     "GET /documents/": () => ({ json: { items: all, total: all.length, page: 1, page_size: 100 } }),
     "POST /documents/upload": () => {
       if (all.includes(uploaded)) return { status: 409, json: { detail: "BACKEND TEXT" } };
