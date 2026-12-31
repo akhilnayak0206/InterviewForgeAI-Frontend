@@ -4,6 +4,7 @@ import { ME, TOKEN_KEY, USER, expect, mockApi, test, type MockResponse } from ".
 // E2-2 (#41): one page per session.
 const ID = "11111111-1111-4111-8111-111111111111";
 const PATH = `/sessions/${ID}`;
+const DOCUMENTS_PATH = `${PATH}/documents`; // the first tab
 const ENDPOINT = `GET /sessions/${ID}`;
 const SESSION = {
   id: ID,
@@ -23,9 +24,14 @@ const overflow = (page: Page) =>
 
 /** Stubs the session endpoint and counts its calls. */
 async function stubSession(page: Page, reply: MockResponse | (() => MockResponse | Promise<MockResponse>)) {
-  const calls = { count: 0 };
+  const calls = { count: 0, documents: 0 };
   await mockApi(page, {
     ...ME,
+    "GET /sessions/": { json: { items: [SESSION], total: 1, page: 1, page_size: 20 } },
+    "GET /documents/": () => {
+      calls.documents++;
+      return { json: { items: [], total: 0, page: 1, page_size: 100 } };
+    },
     [ENDPOINT]: () => {
       calls.count++;
       return typeof reply === "function" ? reply() : reply;
@@ -57,8 +63,23 @@ test.describe("signed in", () => {
     await page.goto(PATH);
     await expect(heading(page, SESSION.title)).toBeVisible();
     await page.reload();
-    await expect(page).toHaveURL(PATH);
+    await expect(page).toHaveURL(DOCUMENTS_PATH);
     await expect(heading(page, SESSION.title)).toBeVisible();
+    await expect(page).toHaveTitle("Backend engineer at Acme · InterviewForge");
+  });
+
+  test("opens on the Documents tab, and Back returns to the dashboard", async ({ page }) => {
+    await stubSession(page, { json: SESSION });
+    await page.goto("/");
+    await page.getByRole("link", { name: new RegExp(SESSION.title) }).click();
+    await expect(page).toHaveURL(DOCUMENTS_PATH);
+    const tabs = page.getByRole("navigation", { name: "Session" }).getByRole("link");
+    await expect(tabs).toHaveText(["Documents"]);
+    await expect(tabs.first()).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { level: 2, name: "Documents" })).toBeVisible();
+    await expect(page).toHaveTitle("Backend engineer at Acme · InterviewForge");
+    await page.goBack();
+    await expect(heading(page, "Dashboard")).toBeVisible();
   });
 
   test("someone else's session: no access, asked only once", async ({ page }) => {
@@ -69,6 +90,8 @@ test.describe("signed in", () => {
     await expect(page.getByText("BACKEND TEXT")).toHaveCount(0);
     await page.waitForTimeout(1500); // the retry delay is 1 s
     expect(calls.count).toBe(1);
+    expect(calls.documents).toBe(0);
+    await expect(page.getByRole("navigation", { name: "Session" })).toHaveCount(0);
     await backLink(page).click();
     await expect(heading(page, "Dashboard")).toBeVisible();
   });
@@ -89,6 +112,7 @@ test.describe("signed in", () => {
       await expect(page.getByText("BACKEND TEXT")).toHaveCount(0);
       await page.waitForTimeout(1500);
       expect(calls.count).toBe(1);
+      expect(calls.documents).toBe(0);
       await expect(backLink(page)).toHaveAttribute("href", "/");
     });
   }
@@ -96,13 +120,15 @@ test.describe("signed in", () => {
   test("shows a loading state, and no error, until the session arrives", async ({ page, shot }) => {
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
-    await stubSession(page, async () => (await held, { json: SESSION }));
+    const calls = await stubSession(page, async () => (await held, { json: SESSION }));
     await page.goto(PATH);
     await expect(page.getByRole("status").filter({ hasText: "Loading session" })).toBeVisible();
     await expect(page.getByRole("heading")).toHaveCount(0);
     await shot("loading");
+    expect(calls.documents).toBe(0);
     release();
     await expect(heading(page, SESSION.title)).toBeVisible();
+    await expect.poll(() => calls.documents).toBe(1);
   });
 
   test("the session call fails: clear message, and Try again recovers", async ({ page, shot }) => {

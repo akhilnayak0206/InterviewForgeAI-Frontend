@@ -29,7 +29,7 @@ src/
     (auth)/login, signup/      public pages (centred card layout)
     (app)/layout.tsx           guarded shell: nav bar + content
     (app)/page.tsx             dashboard (Epic 2)
-    (app)/sessions/[id]/       session hub, uses useSession(id); tabs arrive in Epics 3–6
+    (app)/sessions/[id]/       session hub: layout.tsx = header, access/not-found/failed states, tabs; one folder per tab
     kit/                       /kit: every UI component and variant, dev only (404 in production)
   components/ui/               Button, Input, Card, Spinner, EmptyState, Toast, ConfirmDialog
   features/<epic>/             feature components + hooks (auth, sessions, documents, interview, chat)
@@ -57,6 +57,7 @@ e2e/
 - **401** anywhere → clear token, redirect to `/login?reason=expired`. Pages under `(app)` are guarded by `features/auth/AuthGuard`; nothing else needs to check. Pages under `(auth)` sit behind the opposite, `features/auth/GuestOnly`: anyone with a token goes to `/`. Every page in both groups exports `instant = false` (the guard hides it during prerendering).
 - **Forms:** plain `<form noValidate>` read with `FormData`, a TanStack mutation, `useFieldErrors` for messages and focus, `FormError` for a failed request. No form library. A 422 or 409 on a field is shown in our own words, not the backend's. Emails always go through `normalizeEmail` (the backend is case-sensitive).
 - **Loading/empty/error:** every data view renders all three using the kit (`Spinner`, `EmptyState`, inline error with retry).
+- **Session tabs:** each tab is a route, `/sessions/[id]/<segment>`. To add one: a line in `features/sessions/sections.ts` and a `page.tsx` in its folder. `/sessions/[id]` redirects to the first. A tab only mounts (and requests) once the session has loaded, so it never handles "no access" or "not found". It starts at `<h2>` and sets no `metadata` title: the layout owns both the `<h1>` and the title.
 - **Results of an action:** `useToast()` works on every page (`ToastProvider` is in `app/providers.tsx`). Ask first with `useConfirm()`, with `danger: true` for anything that cannot be undone.
 - **Streams:** abort on unmount (`AbortController`); never lose a typed answer on failure.
 - **Tests:** each story ships a Playwright spec per acceptance criterion with stubbed API, screenshots via `page.screenshot` into `test-results/`.

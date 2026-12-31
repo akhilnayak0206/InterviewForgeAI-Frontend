@@ -32,7 +32,7 @@ test("empty, a few, open one, more than 20", async ({ page, shot }) => {
   await shot("2-a-few");
 
   await rows(page).nth(1).getByRole("link").click();
-  await expect(page).toHaveURL(/\/sessions\/[0-9a-f-]{36}$/); // the page itself is #41
+  await expect(page).toHaveURL(/\/sessions\/[0-9a-f-]{36}\/documents$/); // the page itself is #41
 
   await add(...Array.from({ length: 22 }, (_, i) => `Practice session ${i + 1}`));
   await page.goto("/");
