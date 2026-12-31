@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -11,7 +11,7 @@ import { SessionMeta, sessionTitle } from "./session";
 import { useDeleteSession, useIsDeletingSession } from "./useDeleteSession";
 import { useSessions } from "./useSessions";
 
-export function SessionList() {
+export function SessionList({ emptyAction }: { emptyAction: ReactNode }) {
   const { sessions, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } =
     useSessions();
   const isDeleting = useIsDeletingSession();
@@ -48,7 +48,11 @@ export function SessionList() {
   }
 
   if (sessions.length === 0) {
-    return <EmptyState title="No interview sessions yet" description="Sessions you create will appear here." />;
+    return (
+      <EmptyState title="No interview sessions yet" description="Create one for each role you are preparing for.">
+        <div className="mt-md">{emptyAction}</div>
+      </EmptyState>
+    );
   }
 
   const loadMore = () => {
