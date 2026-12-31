@@ -157,6 +157,22 @@ for (const [name, failure] of [
   });
 }
 
+test("offline: fails now with the title kept, and is not sent later", async ({ page, context }) => {
+  const sent = await mockSessions(page);
+  await page.goto("/");
+  await openers(page).first().click();
+  await title(page).fill("Backend engineer");
+  await context.setOffline(true);
+  await page.route("**/sessions/", (route) => route.abort("internetdisconnected"));
+  await submit(page).click();
+  await expect(dialog(page).getByRole("alert")).toContainText("Could not create the session.");
+  await expect(title(page)).toHaveValue("Backend engineer");
+  await page.unroute("**/sessions/");
+  await context.setOffline(false);
+  await expect(submit(page)).toBeEnabled();
+  expect(sent).toEqual([]);
+});
+
 test("a double click creates one session, and the dialog stays busy until it is done", async ({ page, shot }) => {
   const { held, release } = hold();
   const sent = await mockSessions(page, [], () => held);

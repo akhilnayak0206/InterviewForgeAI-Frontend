@@ -30,6 +30,7 @@ export function NewSessionDialog({ onClose }: { onClose: () => void }) {
   const { errors, show, clear } = useFieldErrors<"title">();
   const create = useMutation({
     mutationKey: CREATE_KEY,
+    networkMode: "always", // Offline must fail now, not wait and create later.
     mutationFn: (title: string) => createSession(getApiClient(), { title }),
     onSuccess: (session) => {
       queryClient.setQueryData(sessionKeys.detail(session.id), session);
