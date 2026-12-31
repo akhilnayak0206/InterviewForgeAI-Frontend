@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FocusEvent } from "react";
+import { useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { StreamingText } from "@/components/ui/streaming-text";
 import type { Message } from "@/lib/api/types";
@@ -11,13 +11,23 @@ const timeFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyl
 const isLong = ({ role, content }: Message) =>
   role === "user" ? content.length > 2000 || content.split("\n").length > 20 : content.length > 8000;
 
+export type ShownMessage = Message & {
+  /** For the list, when a message gets its real id later. */
+  key?: string;
+  /** The text is still arriving. */
+  isStreaming?: boolean;
+  /** Shown under the text. */
+  footer?: ReactNode;
+};
+
 /** One message in a MessageList: who said it, when, and the text. */
-export function MessageItem({ message }: { message: Message }) {
+export function MessageItem({ message }: { message: ShownMessage }) {
+  const { isStreaming = false } = message;
   const itemRef = useRef<HTMLLIElement>(null);
   const textId = useId();
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(isStreaming); // a reply that was read while it arrived stays open
   const mine = message.role === "user";
-  const long = isLong(message);
+  const long = !isStreaming && isLong(message);
   const shortened = long && !showAll;
 
   function toggle() {
@@ -52,11 +62,11 @@ export function MessageItem({ message }: { message: Message }) {
         }`}
       >
         {!message.content.trim() ? (
-          <p className="text-muted italic">Empty message</p>
+          <p className="text-muted italic">{isStreaming ? "Writing…" : "Empty message"}</p>
         ) : mine ? (
           <p className="whitespace-pre-wrap">{message.content}</p>
         ) : (
-          <StreamingText text={message.content} isStreaming={false} />
+          <StreamingText text={message.content} isStreaming={isStreaming} />
         )}
       </div>
       {long && (
@@ -70,6 +80,7 @@ export function MessageItem({ message }: { message: Message }) {
           {showAll ? "Show less" : "Show all"}
         </button>
       )}
+      {message.footer}
     </li>
   );
 }

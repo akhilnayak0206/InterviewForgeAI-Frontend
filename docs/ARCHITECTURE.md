@@ -61,6 +61,7 @@ e2e/
 - **Results of an action:** `useToast()` works on every page (`ToastProvider` is in `app/providers.tsx`). Ask first with `useConfirm()`, with `danger: true` for anything that cannot be undone.
 - **Streams:** abort on unmount (`AbortController`); never lose a typed answer on failure.
 - **Interview:** `features/interview/useInterview` owns it. The screen shows the server's state (`GET …/interview`, or the `done` event of a turn), kept in one query. A turn is `turn.run(request)`: it asks for the state first, sends only what fits it (`requestFor`), and after any failure asks again. Nothing is ever sent without a click. To add a step, extend `requestFor`, `NEXT_STEP` and the views in `InterviewSection`.
+- **Chat:** `features/chat/useChat` owns it. What is sent from the page is a `Turn`; `conversation()` merges turns with the saved messages, so nothing shows twice and a saved message takes over under the same React key. `useFollowEnd` keeps the page at the end until the reader scrolls up.
 - **Tests:** each story ships a Playwright spec per acceptance criterion with stubbed API, screenshots via `page.screenshot` into `test-results/`.
 - **Env:** `NEXT_PUBLIC_API_URL` only, read through `lib/config.ts`. Never commit `.env*`.
 - No new dependency without saying why in the PR.
