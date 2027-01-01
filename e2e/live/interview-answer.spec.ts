@@ -57,10 +57,16 @@ test("answer two questions, continue after an interruption, and read the report"
   await shot("08-text-kept-after-leaving");
 
   // Leaving during grading closes the connection, and the server stops: a real interruption.
+  // Clicked from inside the page, because a fast model is done with a step before Playwright sees it.
+  await page.evaluate(() => {
+    const timer = setInterval(() => {
+      if (!document.querySelector("main")!.innerText.includes("Writing feedback…")) return;
+      clearInterval(timer);
+      document.querySelector<HTMLElement>("nav a[href$='/documents']")!.click();
+    }, 10);
+  });
   await send.click();
-  await expect(page.getByText("Writing feedback…")).toBeVisible(slow);
-  await page.getByRole("link", { name: "Documents", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Documents" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Documents" })).toBeVisible(slow);
   await page.getByRole("link", { name: "Interview", exact: true }).click();
   await expect(page.getByText("Your interview was interrupted")).toBeVisible();
   await expect(main.getByText(SECOND)).toBeVisible();

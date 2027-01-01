@@ -34,10 +34,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       {/* Always rendered, because screen readers only announce changes inside an existing live region. */}
+      {/* At the top: at the bottom it covered the Send button of the chat on phones. */}
       <div
         role="status"
         aria-atomic="false"
-        className="pointer-events-none fixed inset-x-md bottom-md z-50 flex flex-col items-center gap-sm sm:items-end"
+        className="pointer-events-none fixed inset-x-md top-md z-50 flex flex-col items-center gap-sm sm:items-end"
       >
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
