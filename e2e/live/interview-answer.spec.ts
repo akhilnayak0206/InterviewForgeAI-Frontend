@@ -89,7 +89,8 @@ test("answer two questions, continue after an interruption, and read the report"
   await expect(main.getByText(SECOND)).toHaveCount(1);
   await page.getByRole("link", { name: "Back to dashboard" }).click();
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-  await expect(main.getByText(/^Completed · /)).toBeVisible();
+  // Next.js keeps the session page in the document, hidden, and it has the same text.
+  await expect(main.getByText(/^Completed · /).filter({ visible: true })).toBeVisible();
   await page.waitForTimeout(300); // the browser still has the height of the page before
   await shot("13-dashboard-completed");
 });
