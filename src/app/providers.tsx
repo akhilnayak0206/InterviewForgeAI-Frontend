@@ -14,7 +14,14 @@ function shouldRetry(failures: number, error: Error): boolean {
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: shouldRetry, staleTime: 30_000 } } }),
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          // "always": offline must fail now with a message, not wait silently and send it later.
+          queries: { networkMode: "always", retry: shouldRetry, staleTime: 30_000 },
+          mutations: { networkMode: "always" },
+        },
+      }),
   );
   return (
     <QueryClientProvider client={queryClient}>
