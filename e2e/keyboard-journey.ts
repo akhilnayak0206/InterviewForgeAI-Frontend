@@ -81,6 +81,7 @@ export async function keyboardJourney(
   await keyboard.press("Space");
   await tabTo(page.getByLabel("Choose a file"));
   const chooser = page.waitForEvent("filechooser");
+  await page.evaluate(() => 0); // the browser has to be listening before the key is pressed
   await keyboard.press("Enter");
   // Picking the file happens in the operating system's own window.
   await (await chooser).setFiles({ name: "sample-resume.pdf", mimeType: "application/pdf", buffer: samplePdf(RESUME) });

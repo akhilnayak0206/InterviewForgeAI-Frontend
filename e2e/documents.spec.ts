@@ -244,6 +244,7 @@ test("keyboard only: choose a type, open the file picker, keep focus", async ({ 
   await page.keyboard.press("Tab");
   await expect(input(page)).toBeFocused();
   const picker = page.waitForEvent("filechooser");
+  await page.evaluate(() => 0); // the browser has to be listening before the key is pressed
   await page.keyboard.press("Enter");
   await (await picker).setFiles(file("resume.pdf"));
   await expect(rows(page)).toHaveCount(1);
