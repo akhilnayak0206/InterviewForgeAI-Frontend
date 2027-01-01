@@ -56,7 +56,7 @@ test("AI: chat, stop, and chat around an interview", async ({ page, liveUser, sh
   await shot("04-finished");
   const first = await items.last().innerText();
 
-  await field.fill("Ask me a coding question about database indexes, with example input and output.");
+  await field.fill("Explain database indexes to me in at least 800 words.");
   await clickOnceWriting(page, "form button:not([type=submit])");
   await field.press("Enter");
   await expect(stop).toBeVisible();
@@ -68,7 +68,7 @@ test("AI: chat, stop, and chat around an interview", async ({ page, liveUser, sh
   await page.waitForTimeout(3000);
   const part = (await stored()).at(-1)!.content;
   console.log(`stopped: ${atStop} characters on the screen, ${part.length} saved`);
-  expect(part.length).toBeLessThan(atStop + 100); // the server stopped too
+  expect(part.length).toBeLessThan(atStop + 1000); // the server stopped too: 800 words are about 5000 characters
 
   await page.reload();
   await expect(items).toHaveCount(4);

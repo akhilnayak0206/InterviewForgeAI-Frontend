@@ -48,7 +48,7 @@ export function SessionView({ id, children }: { id: string; children: ReactNode 
   if (session) {
     return (
       <article className="flex flex-col gap-md">
-        <Link href="/" className="self-start text-sm text-brand hover:underline">
+        <Link href="/" className="self-start py-xs text-sm text-brand hover:underline">
           <span aria-hidden="true">← </span>Back to dashboard
         </Link>
         <header className="flex flex-col gap-xs">

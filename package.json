@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm install --no-save --no-audit --no-fund --loglevel=error",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
