@@ -26,6 +26,26 @@ const clickOnceWriting = (page: Page, selector: string) =>
     }, 10);
   }, selector);
 
+/** The real reply, one word at a time. A fast model is often done before the page can be left halfway. */
+const slowReplies = (page: Page) =>
+  page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      if (!response.url.endsWith("/chat/stream") || !response.body) return response;
+      const slowly = new TransformStream<string, string>({
+        async transform(chunk, controller) {
+          for (const event of chunk.split(/(?<=\n\n)/)) {
+            controller.enqueue(event);
+            await new Promise((resolve) => setTimeout(resolve, 50));
+          }
+        },
+      });
+      const body = response.body.pipeThrough(new TextDecoderStream()).pipeThrough(slowly).pipeThrough(new TextEncoderStream());
+      return new Response(body, response);
+    };
+  });
+
 test("AI: chat, stop, and chat around an interview", async ({ page, liveUser, shot }) => {
   const client = createApiClient({ baseUrl: API_URL, getToken: () => liveUser.token });
   const session = await createSession(client, { title: "Backend engineer at Acme" });
@@ -118,6 +138,7 @@ test("AI: lost connection, leaving the tab, and what the server keeps", async ({
   const field = page.getByLabel("Your message");
   const stored = async (id = session.id) => (await listMessages(client, id)).items.reverse();
 
+  await slowReplies(page);
   await page.goto(`/sessions/${session.id}/chat`);
   await expect(page.getByText("Talk to the interviewer")).toBeVisible();
   await context.setOffline(true);
