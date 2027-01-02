@@ -47,7 +47,6 @@ export function requestFor(state: InterviewState, wanted?: Wanted): InterviewReq
 
 /** The server reports a stage when it is finished, so each one says what comes next. */
 const NEXT_STEP = new Map([
-  ["analyze_resume", "Finding your skills…"],
   ["determine_difficulty", "Writing a question…"],
   ["evaluate_answer", "Writing feedback…"],
 ]);

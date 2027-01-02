@@ -52,8 +52,6 @@ test("start an interview, reload during and after, and read the report", async (
   await start.click();
   await expect(page.getByText("Reading your resume…")).toBeVisible();
   await shot("04-reading-resume");
-  await expect(page.getByText("Finding your skills…")).toBeVisible(slow);
-  await shot("05-finding-skills");
   await expect(page.getByText("Writing a question…")).toBeVisible(slow);
   await shot("06-writing-question");
   await expect(question("Question 1 of 2")).toBeVisible(slow);
@@ -72,7 +70,7 @@ test("start an interview, reload during and after, and read the report", async (
   await text.fill(RESUME);
   await page.getByLabel("Number of questions").selectOption("1");
   await start.click();
-  await expect(page.getByText("Finding your skills…")).toBeVisible(slow);
+  await expect(page.getByText("Writing a question…")).toBeVisible(slow);
   await page.reload();
   await expect(page.getByText("Your interview was interrupted")).toBeVisible();
   await shot("09-reloaded-during-turn");
