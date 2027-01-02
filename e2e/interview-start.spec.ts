@@ -250,11 +250,10 @@ test("while it runs: plain words for each step, unknown stages ignored, no secon
   await expect(startButton(page)).toBeHidden();
   await shot("1-reading");
   await push([...FIRST_STAGES, stage("brand_new_stage")]);
-  await expect(status.filter({ hasText: "Finding your skills…" })).toBeVisible();
-  await shot("2-skills");
-  await push([stage("extract_skills"), stage("determine_difficulty")]);
+  await expect(status.filter({ hasText: "Reading your resume…" })).toBeVisible();
+  await push([stage("determine_difficulty")]);
   await expect(status.filter({ hasText: "Writing a question…" })).toBeVisible();
-  await shot("3-writing");
+  await shot("2-writing");
   await push([stage("generate_question"), stage("persist_question"), stage("__interrupt__")]);
   await expect(status.filter({ hasText: "Writing a question…" })).toBeVisible();
   await expect(page.getByText(/interrupt|persist/)).toHaveCount(0);

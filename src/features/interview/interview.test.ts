@@ -54,7 +54,7 @@ describe("currentStep", () => {
   it("says what comes after the last finished stage", () => {
     expect(currentStep([], start)).toBe("Reading your resume…");
     expect(currentStep(stages("load_session", "retrieve_context"), start)).toBe("Reading your resume…");
-    expect(currentStep(stages("analyze_resume", "extract_skills"), start)).toBe("Finding your skills…");
+    expect(currentStep(stages("analyze_resume"), start)).toBe("Reading your resume…");
     expect(currentStep(stages("analyze_resume", "determine_difficulty"), start)).toBe("Writing a question…");
   });
   it("grading: feedback, then the next question or the report", () => {
@@ -65,7 +65,7 @@ describe("currentStep", () => {
     expect(currentStep(stages("generate_feedback"), interrupted)).toBe("Almost done…");
   });
   it("ignores __interrupt__ and unknown stages", () => {
-    expect(currentStep(stages("analyze_resume", "__interrupt__", "something_new"), start)).toBe("Finding your skills…");
+    expect(currentStep(stages("determine_difficulty", "__interrupt__", "something_new"), start)).toBe("Writing a question…");
     expect(currentStep(stages("something_new"), interrupted)).toBe("Continuing where it stopped…");
   });
 });
